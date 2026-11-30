@@ -70,7 +70,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 .tires input:hover,.tires select:hover{border-color:var(--line)}
 .tires input:focus,.tires select:focus{border-color:var(--red);outline:none;background:#fff}
 .tires .price{text-align:right}
-.tires th:nth-child(1){width:130px}.tires th:nth-child(2){width:110px}.tires th:nth-child(4){width:120px}.tires th:nth-child(5){width:200px}.tires th:nth-child(6){width:80px}
+.tires:not(.ptable) th:nth-child(1){width:130px}.tires:not(.ptable) th:nth-child(2){width:110px}.tires:not(.ptable) th:nth-child(4){width:120px}.tires:not(.ptable) th:nth-child(5){width:200px}.tires:not(.ptable) th:nth-child(6){width:80px}
 .tires .del{white-space:nowrap}
 @media(max-width:600px){.card.wide{padding:16px;max-height:96vh}.card.wide>p{display:none}.overlay{padding:8px}}
 .tires tr.changed td{background:#fff7cc}
@@ -105,6 +105,14 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 .ptable tr.skip .st{color:var(--red)}.ptable tr.skip td{color:var(--muted)}
 .ptable tr.samma .st{color:var(--muted)}
 .ptable .raw{color:var(--muted);font-size:.82rem}
+.ptable td:first-child{width:46px;text-align:center}
+.ptable input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
+.ptable tr.slut .st{color:var(--red)}
+.ptable tr.warn td{background:#ffe8cc!important}
+.ptable .warnmsg{color:#b35400;font-weight:700;font-size:.85rem;white-space:normal}
+.ptable tr.off:not(.warn) td{opacity:.5}
+.ptable td:nth-child(5){white-space:nowrap}
+.ptable tr.off td:first-child{opacity:1}
 @media (max-width:640px){.hint{display:none}.actions{width:100%;justify-content:space-between}}
 </style>
 </head>
@@ -191,7 +199,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     <div class="pastesum" id="pasteSum"></div>
     <div class="tablewrap" id="pasteWrap" hidden>
       <table class="tires ptable">
-        <thead><tr><th>Vad händer</th><th>Dimension</th><th>Märke</th><th>Pris</th><th>Typ</th></tr></thead>
+        <thead><tr><th title="Ta med">Med</th><th>Vad händer</th><th>Dimension</th><th>Märke</th><th>Pris</th><th>Typ</th></tr></thead>
         <tbody id="pasteRows"></tbody>
       </table>
     </div>
@@ -299,7 +307,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   /* ---------- hjälp ---------- */
   function setStatus(t, kind){ statusEl.textContent = t; statusEl.className = 'status' + (kind ? ' ' + kind : ''); }
   function setDirty(v){ dirty = v; saveBtn.disabled = !v; undoBtn.hidden = !v; if(v) setStatus(''); }
-  window.addEventListener('beforeunload', function(e){ if(dirty){ e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function(e){ if(dirty || tiresDirty || (pastePanel && !pastePanel.hidden && pasteText.value.trim())){ e.preventDefault(); e.returnValue = ''; } });
 
   function gitSha(text){
     var bytes = new TextEncoder().encode(text);
@@ -696,7 +704,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   /* ---------- däckpriser ---------- */
   var TIRE_RE = /var DACK_DATA = \[([\s\S]*?)\n\];/;
   var STATUS = [['hemma', 'Finns hemma'], ['order', 'Beställningsvara'], ['slut', 'Slut (visas inte)']];
-  var tires = [], tiresDirty = false;
+  var tires = [], tiresDirty = false, tiresBase = [];
 
   function parseTires(text){
     var m = text.match(TIRE_RE);
@@ -707,7 +715,8 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   }
   function tiresBlock(list){
     return 'var DACK_DATA = [\n' + list.map(function(r){
-      var a = [r.brand, r.dim, r.price]; if(r.type !== 'Sommar' || r.status !== 'hemma') a.push(r.type); if(r.status !== 'hemma') a.push(r.status); return '  ' + JSON.stringify(a);
+      var a = [r.brand, r.dim, r.price]; if(r.type !== 'Sommar' || r.status !== 'hemma') a.push(r.type); if(r.status !== 'hemma') a.push(r.status);
+      return '  ' + JSON.stringify(a).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
     }).join(',\n') + '\n];';
   }
   function setTiresDirty(v){ tiresDirty = v; tiresSave.disabled = !v; if(v){ tiresMsg.className = 'msg'; tiresMsg.textContent = ''; } }
@@ -725,7 +734,8 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       i.addEventListener('input', function(){ r[key] = key === 'price' ? i.value : i.value; tr.classList.add('changed'); tr.classList.remove('bad'); setTiresDirty(true); });
       return cell(i);
     }
-    input('dim').placeholder = '205/55R16';
+    var di = input('dim'); di.placeholder = '205/55R16';
+    di.addEventListener('blur', function(){ var d = normDim(di.value); if(d && d !== di.value){ di.value = d; r.dim = d; } });
     var pr = input('price', 'price'); pr.inputMode = 'numeric'; pr.placeholder = 'kr';
     input('brand').placeholder = 'Märke';
     var ty = cell(select([['Sommar', 'Sommar'], ['Vinter', 'Vinter']], r.type));
@@ -757,7 +767,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     tireRows.textContent = ''; setTiresDirty(false); tireSearch.value = '';
     tiresMsg.className = 'msg'; tiresMsg.textContent = 'Laddar…';
     fetchRaw('dack.html').then(function(r){
-      tires = parseTires(r.text); renderTires();
+      tires = parseTires(r.text); tiresBase = parseTires(r.text); renderTires();
       tiresMsg.textContent = tires.length + ' däck i listan. Sök på dimension och tryck Enter för att hoppa till priset.';
       tireSearch.focus();
     }).catch(function(){ tiresMsg.className = 'msg err'; tiresMsg.textContent = 'Kunde inte hämta däcklistan. Försök igen om en stund.'; });
@@ -780,24 +790,32 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   });
   tireSearch.addEventListener('input', filterTires);
   /* ---------- tolka inklistrad prislista ---------- */
-  var DIM_RE = /(\d{3})\s*[\/ \-]\s*(\d{2})\s*(?:Z?R|-|\/|\s)\s*(\d{2})(?!\d)/i;
+  var DIM_RE = /(\d{3})\s*[\/ \-]\s*(\d{2})\s*(?:Z?R|-|\/|\s)\s*(\d{2})(C(?![a-zåäö]))?(?!\d)/i;
+  var DIM_ALL = new RegExp(DIM_RE.source, 'gi');
+  function normDim(s){ var m = String(s || '').match(DIM_RE); return m ? m[1] + '/' + m[2] + 'R' + m[3] + (m[4] ? 'C' : '') : ''; }
   var WINTER_RE = /vinter|winter|dubb|friktion|nordic|\bice\b|snow|hakkapeliitta|wintergrip|\bwr\b/i;
   var SUMMER_RE = /sommar|summer/i;
   function findPrice(s){
-    var best = null, m, re = /(\d{1,2}[ . ]\d{3}|\d{3,5})(?:[,.]\d{1,2})?(?!\d)(\s*(?:kr|sek|:-))?/gi;
+    var best = null, all = [], m, re = /(\d{1,2}[ . ]\d{3}|\d{3,5})(?:[,.]\d{1,2})?(?!\d)(\s*(?:kr|sek|:-))?/gi;
     while((m = re.exec(s))){
       var after = s.charAt(m.index + m[0].length);
       if(!m[2] && /[a-zA-Z]/.test(after)) continue;        // t.ex. 91V (lastindex)
       var n = parseInt(m[1].replace(/\D/g, ''), 10);
       if(n < 200 || n > 30000) continue;
       var c = {n: n, at: m.index, len: m[0].length, sure: !!m[2]};
-      if(!best || (c.sure && !best.sure) || (c.sure === best.sure)) best = c;  // helst med "kr", annars sista talet
-      if(c.sure) break;
+      all.push(c);
+      if(!best || c.sure || !best.sure) best = c;   // sista talet med "kr" (t.ex. "Ord.pris 1500 kr Nu 1199 kr"), annars sista talet
+    }
+    if(best){
+      var sure = all.filter(function(c){ return c.sure; });
+      best.unsure = sure.length ? sure.length > 1 : all.length > 1;      // flera möjliga priser på raden
     }
     return best;
   }
   function cleanBrand(s){
     return String(s)
+      .replace(/\d[\d .\u00a0]*(?:[,.]\d{1,2})?\s*(?:kr|sek|:-)/gi, ' ')                 // andra priser på raden
+      .replace(/(^|\s)(ord(?:inarie)?\.?(?:\s?pris)?|nu|rea|kampanj|från|ca|st)(?=\s|$|[.:])/gi, ' ')
       .replace(/\b\d{2,3}(?:\/\d{2,3})?\s?[A-Z]{1,2}\b/g, ' ')        // lastindex/hastighet
       .replace(/\b(kr|sek|pris|st|styck|per däck|dimension|märke|sommardäck|vinterdäck|sommar|vinter|dubbdäck|friktionsdäck|friktion|dubb|köp|i lager|finns|typ)\b/gi, ' ')
       .replace(/[|;:,"*•·=—–_~«»©®™\[\]{}()<>]+/g, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -829,7 +847,8 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     var out = recs.map(function(rec){
       var s = rec.lines.join('  ');
       var dm = s.match(DIM_RE);
-      var dim = dm[1] + '/' + dm[2] + 'R' + dm[3];
+      var many = (rec.lines[0].match(DIM_ALL) || []).length > 1;
+      var dim = dm[1] + '/' + dm[2] + 'R' + dm[3] + (dm[4] ? 'C' : '');
       var rest = s.replace(DIM_RE, ' ');
       var p = findPrice(rest);
       if(p) rest = rest.slice(0, p.at) + ' ' + rest.slice(p.at + p.len);
@@ -838,7 +857,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       if(!brand && rec.before) brand = cleanBrand(rec.before);
       if(brand && brand === brand.toLowerCase()) brand = brand.replace(/(^|\s)([a-zåäö])/g, function(m, s, c){ return s + c.toUpperCase(); });
       if(!type && rec.before) type = WINTER_RE.test(rec.before) ? 'Vinter' : (SUMMER_RE.test(rec.before) ? 'Sommar' : '');
-      return {dim: dim, brand: brand, price: p ? p.n : null, type: type, raw: (rec.before ? rec.before + ' / ' : '') + rec.lines.join(' / ')};
+      return {dim: dim, brand: brand, price: p ? p.n : null, unsure: !!(p && p.unsure), many: many, type: type, raw: (rec.before ? rec.before + ' / ' : '') + rec.lines.join(' / ')};
     });
     return {rows: out, bad: bad};
   }
@@ -866,88 +885,115 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   }
   function normB(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9åäöéü]/g, ''); }
   function matchTire(row){
+    // Returnerar {tire} vid en säker träff, {many: true} om flera däck passar, annars {}.
     var same = tires.filter(function(r){ return r.dim === row.dim; });
+    if(row.type && same.some(function(r){ return r.type === row.type; })) same = same.filter(function(r){ return r.type === row.type; });
     var nb = normB(row.brand);
-    if(nb){
-      var hit = same.filter(function(r){ return normB(r.brand) === nb; })[0] ||
-                same.filter(function(r){ var eb = normB(r.brand); return eb && (eb.indexOf(nb) === 0 || nb.indexOf(eb) === 0); })[0];
-      if(hit) return hit;
-      var ord = function(s){ return String(s || '').toLowerCase().split(/[^a-z0-9åäöéü]+/).filter(Boolean).sort().join(' '); };
-      hit = same.filter(function(r){ return ord(r.brand) === ord(row.brand); })[0];   // samma ord i annan ordning
-      if(hit) return hit;
-      var best = null, bestSim = 0.8;                      // tål enstaka fellästa bokstäver (t.ex. från en bild)
-      same.forEach(function(r){ var s = likhet(normB(r.brand), nb); if(s >= bestSim){ best = r; bestSim = s; } });
-      return best;
-    }
-    if(row.type) same = same.filter(function(r){ return r.type === row.type; });
-    return same.length === 1 ? same[0] : null;
+    function one(list){ return list.length === 1 ? {tire: list[0]} : (list.length > 1 ? {many: true} : null); }
+    if(!nb) return one(same) || {};
+    var ord = function(s){ return String(s || '').toLowerCase().split(/[^a-z0-9åäöéü]+/).filter(Boolean).sort().join(' '); };
+    var r = one(same.filter(function(x){ return normB(x.brand) === nb; })) ||
+            one(same.filter(function(x){ return ord(x.brand) === ord(row.brand); })) ||
+            one(same.filter(function(x){ var eb = normB(x.brand); return eb && (eb.indexOf(nb) === 0 || nb.indexOf(eb) === 0); }));
+    if(r) return r;
+    var best = [], bestSim = 0.8;                      // tål enstaka fellästa bokstäver (t.ex. från en bild)
+    same.forEach(function(x){ var s = likhet(normB(x.brand), nb); if(s > bestSim + 1e-9){ best = [x]; bestSim = s; } else if(Math.abs(s - bestSim) < 1e-9 && best.length) best.push(x); });
+    return one(best) || {};
   }
   function buildPlan(){
     var parsed = parsePasted(pasteText.value);
     var seen = [], items = [], byKey = {};
     parsed.rows.forEach(function(row){
-      var it = {row: row, tire: null, kind: '', why: ''};
-      if(!row.price){ it.kind = 'skip'; it.why = 'Hittar inget pris'; }
+      var it = {row: row, tire: null, kind: '', why: '', warn: ''};
+      if(row.many){ it.kind = 'skip'; it.why = 'Flera däck på samma rad'; }
+      else if(!row.price){ it.kind = 'skip'; it.why = 'Hittar inget pris'; }
       else {
-        it.tire = matchTire(row);
-        if(it.tire){
+        var m = matchTire(row);
+        it.tire = m.tire || null;
+        if(m.many){ it.kind = 'skip'; it.why = 'Flera däck passar, skriv hela namnet'; }
+        else if(it.tire){
           var newType = row.type && row.type !== it.tire.type;
-          if(Number(it.tire.price) !== row.price || newType || it.tire.status === 'slut'){ it.kind = 'pris'; it.why = Number(it.tire.price) !== row.price ? 'Nytt pris: ' + it.tire.price + ' → ' + row.price : 'Uppdateras'; }
-          else { it.kind = 'samma'; it.why = 'Oförändrat'; }
+          if(Number(it.tire.price) !== row.price || newType || it.tire.status === 'slut'){
+            it.kind = 'pris'; it.why = Number(it.tire.price) !== row.price ? 'Nytt pris: ' + it.tire.price + ' → ' + row.price : 'Uppdateras';
+            var old = Number(it.tire.price);
+            if(old && (row.price > old * 1.4 || row.price < old * 0.6)) it.warn = 'Stor prisändring, stämmer det?';
+          } else { it.kind = 'samma'; it.why = 'Oförändrat'; }
           seen.push(it.tire);
         } else if(!row.brand){ it.kind = 'skip'; it.why = 'Hittar inget märke'; }
-        else { it.kind = 'ny'; it.why = 'Nytt däck'; }
+        else { it.kind = 'ny'; it.why = 'Nytt däck'; if(row.brand.length > 40) it.warn = 'Långt märke, stämmer det?'; }
+        if(row.unsure && it.kind !== 'skip' && it.kind !== 'samma') it.warn = 'Flera priser på raden, stämmer ' + row.price + ' kr?';
       }
       var key = it.tire ? 'befintlig' + tires.indexOf(it.tire) : row.dim + '|' + normB(row.brand);
-      if(byKey[key] !== undefined && it.kind !== 'skip') items[byKey[key]] = null;   // samma däck två gånger: sista gäller
+      if(byKey[key] !== undefined && it.kind !== 'skip'){                       // samma däck två gånger: sista gäller
+        var prev = items[byKey[key]];
+        if(prev && prev.row.price !== row.price && (it.kind === 'pris' || it.kind === 'ny' || it.kind === 'samma')){
+          it.warn = 'Står flera gånger med olika pris (' + prev.row.price + ' och ' + row.price + ' kr). Här används ' + row.price + ' kr.';
+          if(it.kind === 'samma'){ it.kind = 'pris'; it.why = 'Oförändrat'; }
+        }
+        items[byKey[key]] = null;
+      }
+      it.use = (it.kind === 'pris' || it.kind === 'ny') && !it.warn;     // varningar måste kryssas i för hand
       if(it.kind !== 'skip') byKey[key] = items.length;
       items.push(it);
     });
     items = items.filter(Boolean);
-    var gone = pasteSlut.checked ? tires.filter(function(r){ return seen.indexOf(r) < 0 && r.status !== 'slut' && items.every(function(i){ return i.tire !== r; }); }) : [];
+    var gone = pasteSlut.checked ? tires.filter(function(r){ return seen.indexOf(r) < 0 && r.status !== 'slut' && items.every(function(i){ return i.tire !== r; }); })
+      .map(function(r){ return {tire: r, use: true}; }) : [];
     return {items: items, gone: gone, bad: parsed.bad};
+  }
+  function countUse(){
+    if(!plan) return 0;
+    return plan.items.filter(function(i){ return i.use; }).length + plan.gone.filter(function(g){ return g.use; }).length;
+  }
+  function updateApply(){
+    var n = countUse();
+    pasteApply.disabled = !n;
+    pasteApply.textContent = n ? 'Lägg in ' + n + (n === 1 ? ' ändring' : ' ändringar') : 'Inget att lägga in';
+  }
+  function planRow(obj, kind, cells, rawText, warn){
+    var tr = document.createElement('tr'); tr.className = kind + (warn ? ' warn' : '');
+    var td0 = document.createElement('td');
+    if(obj){
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = obj.use; cb.setAttribute('aria-label', 'Ta med');
+      cb.addEventListener('change', function(){ obj.use = cb.checked; tr.classList.toggle('off', !cb.checked); updateApply(); });
+      td0.appendChild(cb);
+      if(!obj.use) tr.classList.add('off');
+    }
+    tr.appendChild(td0);
+    cells.forEach(function(v, k){
+      var td = document.createElement('td'); td.textContent = v; if(k === 0) td.className = 'st'; tr.appendChild(td);
+    });
+    if(warn){ var w = document.createElement('div'); w.className = 'warnmsg'; w.textContent = warn; tr.children[1].appendChild(w); }
+    if(rawText){ tr.children[3].textContent = ''; var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + rawText; tr.children[3].appendChild(raw); }
+    pasteRows.appendChild(tr);
   }
   function showPlan(){
     plan = buildPlan();
-    var c = {pris: 0, ny: 0, samma: 0, skip: 0};
-    plan.items.forEach(function(i){ c[i.kind]++; });
+    var c = {pris: 0, ny: 0, samma: 0, skip: 0, warn: 0};
+    plan.items.forEach(function(i){ c[i.kind]++; if(i.warn) c.warn++; });
     c.skip += plan.bad.length;
     pasteRows.textContent = '';
     var order = {pris: 0, ny: 1, skip: 2, samma: 3};
-    plan.items.slice().sort(function(a, b){ return order[a.kind] - order[b.kind]; }).forEach(function(i){
-      var tr = document.createElement('tr'); tr.className = i.kind;
-      var r = i.row;
-      [[i.why, 'st'], [r.dim], [i.tire ? i.tire.brand : (r.brand || '–')], [r.price ? r.price + ' kr' : '–'], [r.type || (i.tire ? i.tire.type : pasteType.value)]].forEach(function(v){
-        var td = document.createElement('td'); td.textContent = v[0]; if(v[1]) td.className = v[1]; tr.appendChild(td);
-      });
-      if(i.kind === 'skip'){ tr.children[2].textContent = ''; var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + r.raw; tr.children[2].appendChild(raw); }
-      pasteRows.appendChild(tr);
+    plan.items.slice().sort(function(a, b){ return (b.warn ? 1 : 0) - (a.warn ? 1 : 0) || order[a.kind] - order[b.kind]; }).forEach(function(i){
+      var r = i.row, can = i.kind === 'pris' || i.kind === 'ny';
+      planRow(can ? i : null, i.kind, [i.why, r.dim, i.tire ? i.tire.brand : (r.brand || '–'), r.price ? r.price + ' kr' : '–', r.type || (i.tire ? i.tire.type : pasteType.value)],
+        i.kind === 'skip' ? r.raw : '', i.warn);
     });
-    plan.bad.forEach(function(l){
-      var tr = document.createElement('tr'); tr.className = 'skip';
-      ['Hittar ingen dimension', '–', '', '–', ''].forEach(function(v, k){ var td = document.createElement('td'); td.textContent = v; if(k === 0) td.className = 'st'; tr.appendChild(td); });
-      var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + l; tr.children[2].appendChild(raw);
-      pasteRows.appendChild(tr);
-    });
-    plan.gone.forEach(function(g){
-      var tr = document.createElement('tr'); tr.className = 'skip';
-      [['Sätts som Slut', 'st'], [g.dim], [g.brand], [g.price + ' kr'], [g.type]].forEach(function(v){
-        var td = document.createElement('td'); td.textContent = v[0]; if(v[1]) td.className = v[1]; tr.appendChild(td);
-      });
-      pasteRows.appendChild(tr);
-    });
+    plan.bad.forEach(function(l){ planRow(null, 'skip', ['Hittar ingen dimension', '–', '', '–', ''], l, ''); });
+    plan.gone.forEach(function(g){ var x = g.tire; planRow(g, 'slut', ['Sätts som Slut', x.dim, x.brand, x.price + ' kr', x.type], '', ''); });
     document.getElementById('pasteWrap').hidden = !plan.items.length && !plan.gone.length && !plan.bad.length;
-    var n = c.pris + c.ny + plan.gone.length;
     pasteSum.innerHTML = '';
-    if(!pasteText.value.trim()){ pasteApply.disabled = true; pasteMsg.className = 'msg'; pasteMsg.textContent = ''; return; }
+    if(!pasteText.value.trim()){ pasteApply.disabled = true; pasteApply.textContent = 'Lägg in ändringarna'; pasteMsg.className = 'msg'; pasteMsg.textContent = ''; return; }
     if(!plan.items.length && !plan.bad.length){ pasteApply.disabled = true; pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Hittar inga däck i texten. Varje däck behöver en dimension, t.ex. 205/55R16.'; return; }
     [['Nya priser', c.pris], ['Nya däck', c.ny], ['Sätts som Slut', plan.gone.length], ['Oförändrade', c.samma], ['Kunde inte läsas', c.skip]].forEach(function(x){
       if(!x[1]) return; var s = document.createElement('span'); s.textContent = x[0] + ': ' + x[1]; pasteSum.appendChild(s);
     });
-    pasteApply.disabled = !n;
-    pasteApply.textContent = n ? 'Lägg in ' + n + (n === 1 ? ' ändring' : ' ändringar') : 'Inget att ändra';
-    pasteMsg.className = 'msg'; pasteMsg.textContent = c.skip ? 'Rader som inte kunde läsas hoppas över. Du kan lägga in dem för hand efteråt.' : '';
-    if(plan.gone.length > 10){ pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Obs! ' + plan.gone.length + ' däck sätts som Slut och försvinner från hemsidan. Klistrade du in hela listan?'; }
+    updateApply();
+    var msgs = [];
+    if(c.warn) msgs.push(c.warn + (c.warn === 1 ? ' rad behöver' : ' rader behöver') + ' kollas (orange). De är urkryssade, kryssa i dem om de stämmer.');
+    if(c.skip) msgs.push('Rader som inte kunde läsas hoppas över. Du kan lägga in dem för hand efteråt.');
+    pasteMsg.className = c.warn ? 'msg err' : 'msg'; pasteMsg.textContent = msgs.join(' ');
+    if(plan.gone.length > 10){ pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Obs! ' + plan.gone.length + ' däck sätts som Slut och försvinner från hemsidan. Klistrade du in hela listan? ' + pasteMsg.textContent; }
   }
   var planTimer = null;
   pasteText.addEventListener('input', function(){ clearTimeout(planTimer); planTimer = setTimeout(showPlan, 250); });
@@ -1030,6 +1076,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     var n = 0;
     plan.items.forEach(function(i){
       var r = i.row;
+      if(!i.use) return;
       if(i.kind === 'pris'){
         i.tire.price = r.price; if(r.type) i.tire.type = r.type;
         if(i.tire.status === 'slut') i.tire.status = 'hemma';
@@ -1043,7 +1090,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
         tires.splice(at + 1, 0, nt); n++;
       }
     });
-    plan.gone.forEach(function(g){ g.status = 'slut'; g._changed = true; n++; });
+    plan.gone.forEach(function(g){ if(!g.use) return; g.tire.status = 'slut'; g.tire._changed = true; n++; });
     tireSearch.value = '';
     renderTires();
     setTiresDirty(true);
@@ -1065,37 +1112,86 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     if(tiresDirty && !confirm('Du har ändrat priser utan att spara. Vill du stänga ändå?')) return;
     tiresPanel.hidden = true;
   });
+  function readPrice(v){
+    if(typeof v === 'number') return Math.round(v);
+    var s = String(v || '').replace(/[\s\u00a0]/g, '').replace(/(kr|sek|:-)$/i, '');
+    var m;
+    if((m = s.match(/^(\d{1,2})\.(\d{3})$/))) return parseInt(m[1] + m[2], 10);   // 1.199
+    if((m = s.match(/^(\d+)[,.]\d{1,2}$/))) return parseInt(m[1], 10);            // 1199,50
+    return /^\d+$/.test(s) ? parseInt(s, 10) : NaN;
+  }
+  function tkey(r){ return String(r.dim).toUpperCase() + '|' + normB(r.brand); }
+  function sameTire(a, b){ return a && b && a.brand === b.brand && a.dim === b.dim && Number(a.price) === Number(b.price) && a.type === b.type && a.status === b.status; }
+  function mergeTires(base, mine, fresh){
+    // Lägger mina ändringar (mine jämfört med base) ovanpå den senaste listan (fresh), så ingen annans ändring skrivs över.
+    function index(list){ var m = {}, n = {}; list.forEach(function(r){ var k = tkey(r); n[k] = (n[k] || 0) + 1; m[k + '#' + n[k]] = r; }); return m; }
+    var B = index(base), M = index(mine), F = index(fresh);
+    var out = fresh.map(function(r){ return r; }), outIdx = index(out);
+    Object.keys(M).forEach(function(k){
+      if(sameTire(M[k], B[k])) return;                      // inte ändrad av mig
+      var copy = {brand: M[k].brand, dim: M[k].dim, price: M[k].price, type: M[k].type, status: M[k].status};
+      if(outIdx[k]) out[out.indexOf(outIdx[k])] = copy; else out.push(copy);
+    });
+    Object.keys(B).forEach(function(k){
+      if(!M[k] && F[k]) out.splice(out.indexOf(F[k]), 1);   // borttagen av mig
+    });
+    return out;
+  }
+  function saveError(err){
+    var msg = String(err && err.message || err);
+    if(msg === 'Fel kod'){ sessionStorage.removeItem(PIN_KEY); return 'Fel kod. Ladda om sidan och skriv koden igen.'; }
+    if(msg.indexOf('ändrats sedan') >= 0) return 'Någon sparade samtidigt. Tryck Spara däckpriser en gång till.';
+    if(/GitHub-nyckeln/.test(msg)) return 'Hemsidan går inte att spara just nu (nyckeln har gått ut). Hör av dig till Alfred. Dina ändringar är kvar här så länge du inte stänger sidan.';
+    if(/hämta (403|429)/.test(msg)) return 'GitHub säger att admin-sidan har använts väldigt mycket den senaste timmen. Vänta en stund och tryck Spara igen. Stäng inte sidan.';
+    if(/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Ingen kontakt med internet. Kolla uppkopplingen och tryck Spara igen.';
+    if(/däcklistan/.test(msg)) return 'Hittar inte däcklistan i hemsidans fil. Inget har sparats. Hör av dig till Alfred.';
+    return 'Kunde inte spara: ' + msg + '. Inget har ändrats på hemsidan.';
+  }
   tiresSave.addEventListener('click', function(){
-    var bad = 0;
+    var bad = 0, why = '';
     tires.forEach(function(r){
-      r.dim = String(r.dim).trim().toUpperCase().replace(/\s+/g, '');
-      r.brand = String(r.brand).trim();
-      var p = parseInt(String(r.price).replace(/\D/g, ''), 10);
-      var ok = r.dim && r.brand && p > 0;
-      if(ok) r.price = p;
+      var d = normDim(r.dim), p = readPrice(r.price);
+      r.brand = String(r.brand || '').replace(/\s+/g, ' ').trim();
+      var ok = true;
+      if(!d){ ok = false; why = why || 'Dimensionen ska se ut som 205/55R16.'; } else r.dim = d;
+      if(!r.brand){ ok = false; why = why || 'Märke saknas.'; }
+      if(!(p >= 100 && p <= 50000)){ ok = false; why = why || 'Priset ska vara ett belopp i kronor, t.ex. 1199.'; } else r.price = p;
       r._tr.classList.toggle('bad', !ok);
       if(!ok) bad++;
     });
-    if(bad){ tireSearch.value = ''; filterTires(); tiresMsg.className = 'msg err'; tiresMsg.textContent = 'Fyll i dimension, märke och pris på de röda raderna.'; return; }
+    if(bad){
+      tireSearch.value = ''; filterTires();
+      var first = tires.filter(function(r){ return r._tr.classList.contains('bad'); })[0];
+      if(first) first._tr.scrollIntoView({block: 'center'});
+      tiresMsg.className = 'msg err'; tiresMsg.textContent = 'Rätta de röda raderna (' + bad + ' st). ' + why; return;
+    }
     tiresSave.disabled = true;
     tiresMsg.className = 'msg'; tiresMsg.textContent = 'Sparar…';
+    var merged = false;
     fetchRaw('dack.html').then(function(r){
-      var block = tiresBlock(tires);
+      var fresh = parseTires(r.text);                       // kastar om listan inte hittas
+      var list = tires;
+      if(JSON.stringify(fresh.map(tkey).concat(fresh.map(function(x){ return x.price + x.type + x.status; }))) !==
+         JSON.stringify(tiresBase.map(tkey).concat(tiresBase.map(function(x){ return x.price + x.type + x.status; })))){
+        list = mergeTires(tiresBase, tires, fresh); merged = true;
+      }
+      var block = tiresBlock(list);
       var text = r.text.replace(TIRE_RE, function(){ return block; });
-      if(text === r.text){ tiresMsg.textContent = 'Inget har ändrats.'; return; }
+      var check = parseTires(text);                         // kontroll: filen går att läsa och har rätt antal däck
+      if(check.length !== list.length || !/<\/html>\s*$/i.test(text)) throw new Error('kontrollen av filen misslyckades');
+      if(text === r.text){ tiresMsg.textContent = 'Inget har ändrats.'; setTiresDirty(false); return; }
       return commit('dack.html', text, r.sha).then(function(){
+        tires = parseTires(text); tiresBase = parseTires(text);
+        var q = tireSearch.value; renderTires(); tireSearch.value = q; filterTires();
         setTiresDirty(false);
-        tires.forEach(function(x){ x._changed = false; x._tr.classList.remove('changed'); });
-        tiresMsg.className = 'msg ok'; tiresMsg.textContent = 'Sparat! Syns på hemsidan om några minuter.';
+        tiresMsg.className = 'msg ok';
+        tiresMsg.textContent = 'Sparat! Syns på hemsidan om några minuter.' + (merged ? ' Någon annan hade också ändrat listan, båda ändringarna är med.' : '');
         if(cur && cur.file === 'dack.html') openPage('dack.html');
       });
     }).catch(function(err){
       tiresSave.disabled = false;
-      var msg = String(err && err.message || err);
       tiresMsg.className = 'msg err';
-      if(msg === 'Fel kod'){ sessionStorage.removeItem(PIN_KEY); tiresMsg.textContent = 'Fel kod. Ladda om sidan och skriv koden igen.'; }
-      else if(msg.indexOf('ändrats sedan') >= 0) tiresMsg.textContent = 'Listan har ändrats under tiden. Stäng och öppna Däckpriser igen.';
-      else tiresMsg.textContent = 'Kunde inte spara: ' + msg;
+      tiresMsg.textContent = saveError(err);
     });
   });
 
