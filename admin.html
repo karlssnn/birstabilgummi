@@ -780,7 +780,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   });
   tireSearch.addEventListener('input', filterTires);
   /* ---------- tolka inklistrad prislista ---------- */
-  var DIM_RE = /(\d{3})\s*[\/ ]\s*(\d{2})\s*(?:Z?R|-|\/|\s)\s*(\d{2})(?!\d)/i;
+  var DIM_RE = /(\d{3})\s*[\/ \-]\s*(\d{2})\s*(?:Z?R|-|\/|\s)\s*(\d{2})(?!\d)/i;
   var WINTER_RE = /vinter|winter|dubb|friktion|nordic|\bice\b|snow|hakkapeliitta|wintergrip|\bwr\b/i;
   var SUMMER_RE = /sommar|summer/i;
   function findPrice(s){
@@ -836,6 +836,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       var type = WINTER_RE.test(s) ? 'Vinter' : (SUMMER_RE.test(s) ? 'Sommar' : '');
       var brand = cleanBrand(rest);
       if(!brand && rec.before) brand = cleanBrand(rec.before);
+      if(brand && brand === brand.toLowerCase()) brand = brand.replace(/(^|\s)([a-zåäö])/g, function(m, s, c){ return s + c.toUpperCase(); });
       if(!type && rec.before) type = WINTER_RE.test(rec.before) ? 'Vinter' : (SUMMER_RE.test(rec.before) ? 'Sommar' : '');
       return {dim: dim, brand: brand, price: p ? p.n : null, type: type, raw: (rec.before ? rec.before + ' / ' : '') + rec.lines.join(' / ')};
     });
@@ -871,6 +872,9 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       var hit = same.filter(function(r){ return normB(r.brand) === nb; })[0] ||
                 same.filter(function(r){ var eb = normB(r.brand); return eb && (eb.indexOf(nb) === 0 || nb.indexOf(eb) === 0); })[0];
       if(hit) return hit;
+      var ord = function(s){ return String(s || '').toLowerCase().split(/[^a-z0-9åäöéü]+/).filter(Boolean).sort().join(' '); };
+      hit = same.filter(function(r){ return ord(r.brand) === ord(row.brand); })[0];   // samma ord i annan ordning
+      if(hit) return hit;
       var best = null, bestSim = 0.8;                      // tål enstaka fellästa bokstäver (t.ex. från en bild)
       same.forEach(function(r){ var s = likhet(normB(r.brand), nb); if(s >= bestSim){ best = r; bestSim = s; } });
       return best;
@@ -894,7 +898,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
         } else if(!row.brand){ it.kind = 'skip'; it.why = 'Hittar inget märke'; }
         else { it.kind = 'ny'; it.why = 'Nytt däck'; }
       }
-      var key = row.dim + '|' + normB(row.brand);
+      var key = it.tire ? 'befintlig' + tires.indexOf(it.tire) : row.dim + '|' + normB(row.brand);
       if(byKey[key] !== undefined && it.kind !== 'skip') items[byKey[key]] = null;   // samma däck två gånger: sista gäller
       if(it.kind !== 'skip') byKey[key] = items.length;
       items.push(it);
@@ -913,7 +917,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     plan.items.slice().sort(function(a, b){ return order[a.kind] - order[b.kind]; }).forEach(function(i){
       var tr = document.createElement('tr'); tr.className = i.kind;
       var r = i.row;
-      [[i.why, 'st'], [r.dim], [r.brand || (i.tire ? i.tire.brand : '–')], [r.price ? r.price + ' kr' : '–'], [r.type || (i.tire ? i.tire.type : pasteType.value)]].forEach(function(v){
+      [[i.why, 'st'], [r.dim], [i.tire ? i.tire.brand : (r.brand || '–')], [r.price ? r.price + ' kr' : '–'], [r.type || (i.tire ? i.tire.type : pasteType.value)]].forEach(function(v){
         var td = document.createElement('td'); td.textContent = v[0]; if(v[1]) td.className = v[1]; tr.appendChild(td);
       });
       if(i.kind === 'skip'){ tr.children[2].textContent = ''; var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + r.raw; tr.children[2].appendChild(raw); }
