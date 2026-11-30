@@ -83,6 +83,16 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 #pastePanel{z-index:12}
 #pasteText{width:100%;min-height:150px;font:500 .95rem/1.45 "Outfit",Arial,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:8px;resize:vertical}
 #pasteText:focus{border-color:var(--red);outline:none}
+.pastein{display:flex;gap:12px;align-items:stretch}
+.pastein textarea{flex:1}
+.photocol{flex:none;width:190px;display:flex;flex-direction:column;gap:8px}
+.photobtn{font:700 .95rem "Outfit",Arial,sans-serif;color:var(--red);background:#fff;border:2px solid var(--red);border-radius:8px;padding:10px 12px;cursor:pointer}
+.photobtn:hover{background:#fff0f0}
+.photobtn:disabled{opacity:.5;cursor:default}
+#pastePhoto{width:100%;max-height:170px;object-fit:contain;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#f6f6f6}
+#pastePhoto.big{position:fixed;inset:4vh 4vw;width:92vw;max-height:92vh;height:92vh;z-index:20;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+.ocrnote{font-weight:700;color:#a15c00!important;background:#fff7cc;border-radius:6px;padding:6px 10px;margin:8px 0 0!important}
+@media(max-width:600px){.pastein{flex-direction:column}.photocol{width:auto}#pastePhoto{max-height:120px}}
 .pasteopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
 .pasteopts select{font:500 .95rem "Outfit",Arial,sans-serif;padding:6px 8px;border:2px solid var(--line);border-radius:6px}
 .pasteopts label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:.92rem}
@@ -144,6 +154,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       <input type="search" id="tireSearch" placeholder="Sök dimension eller märke, t.ex. 205/55R16">
       <button type="button" id="tireAdd">+ Lägg till däck</button>
       <button type="button" class="ghostbtn" id="tirePaste">Klistra in prislista</button>
+      <button type="button" class="ghostbtn" id="tirePhoto">Ta bild på lista</button>
     </div>
     <div class="tablewrap">
       <table class="tires">
@@ -162,8 +173,16 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 <div class="overlay" id="pastePanel" hidden>
   <div class="card wide" role="dialog" aria-labelledby="pasteTitle">
     <h2 id="pasteTitle">Klistra in prislista</h2>
-    <p>Kopiera listan från Excel, en webbsida, ett mejl eller en PDF och klistra in här (Cmd + V). Varje däck behöver dimension, märke och pris.</p>
-    <textarea id="pasteText" placeholder="Klistra in här…"></textarea>
+    <p>Kopiera listan från Excel, en webbsida, ett mejl eller en PDF och klistra in här (Cmd + V). Eller ta en bild på listan. Varje däck behöver dimension, märke och pris.</p>
+    <div class="pastein">
+      <textarea id="pasteText" placeholder="Klistra in här…"></textarea>
+      <div class="photocol">
+        <button type="button" class="photobtn" id="pastePhotoBtn">Ta bild eller välj bild</button>
+        <img id="pastePhoto" alt="Bilden du valt" hidden>
+      </div>
+    </div>
+    <input type="file" id="photoPicker" accept="image/*" hidden>
+    <p class="ocrnote" id="ocrNote" hidden>Läst från bild. Jämför priserna med bilden innan du lägger in dem.</p>
     <div class="pasteopts">
       <label><span>Står det inte sommar eller vinter, räkna det som</span>
         <select id="pasteType"><option value="Sommar">Sommar</option><option value="Vinter">Vinter</option></select></label>
@@ -781,23 +800,32 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     return String(s)
       .replace(/\b\d{2,3}(?:\/\d{2,3})?\s?[A-Z]{1,2}\b/g, ' ')        // lastindex/hastighet
       .replace(/\b(kr|sek|pris|st|styck|per däck|dimension|märke|sommardäck|vinterdäck|sommar|vinter|dubbdäck|friktionsdäck|friktion|dubb|köp|i lager|finns|typ)\b/gi, ' ')
-      .replace(/[|;:,"*•·]+/g, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+      .replace(/[|;:,"*•·=—–_~«»©®™\[\]{}()<>]+/g, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/^(?:[^A-Za-zÅÄÖåäö]+|[A-Za-zåäö]\s)+/, '')      // skräp först, t.ex. "4 " eller "a "
+      .replace(/(?:\s[a-zåäö]|\s[^\sA-Za-z0-9ÅÄÖåäö]+)+$/, '')  // skräp sist, t.ex. " i"
+      .trim();
   }
   function parsePasted(text){
-    var lines = String(text).replace(/\r/g, '').split('\n').map(function(l){ return l.replace(/\t/g, '  ').trim(); });
+    var fix = function(s){ return s.replace(/[SsOoIlB|]/g, function(c){ return {S:'5', s:'5', O:'0', o:'0', I:'1', l:'1', '|':'1', B:'8'}[c]; }); };
+    text = String(text).replace(/(\d[\dSsOoIlB]{2})\s*\/\s*([\dSsOoIlB]{2})(\s*Z?R\s*|-)([\dSsOoIlB]{2})(?![\dA-Za-z])/g,
+      function(m, a, b, sep, c){ return fix(a) + '/' + fix(b) + sep + fix(c); });   // vanliga fel från bilder, t.ex. 225/4SR17
+    var lines = text.replace(/\r/g, '').split('\n').map(function(l){ return l.replace(/\t/g, '  ').trim(); });
+    var bad = [];
     var recs = [], pending = [];
     var HEAD_RE = /\b(märke|dimension|storlek|pris|typ|artikel|lager)\b|:$|^(hej|mvh|hälsningar)/i;
     lines.forEach(function(l){
       if(!l) return;
       if(DIM_RE.test(l)){
         var cand = pending.filter(function(x){ return /[a-zåäö]/i.test(x) && !HEAD_RE.test(x) && x.length < 60 && !findPrice(x); });
-        recs.push({lines: [l], before: cand.length ? cand[cand.length - 1] : ''}); pending = []; return;
+        var before = cand.length ? cand[cand.length - 1] : '';
+        pending.forEach(function(x){ if(x !== before && findPrice(x) && !HEAD_RE.test(x)) bad.push(x); });
+        recs.push({lines: [l], before: before}); pending = []; return;
       }
       var last = recs[recs.length - 1];
       if(last && !findPrice(last.lines.join('  ').replace(DIM_RE, ' '))) last.lines.push(l);
       else pending.push(l);
     });
-    var bad = pending.filter(function(l){ return /\d{3,}/.test(l); });
+    pending.forEach(function(x){ if(findPrice(x) && !HEAD_RE.test(x)) bad.push(x); });
     var out = recs.map(function(rec){
       var s = rec.lines.join('  ');
       var dm = s.match(DIM_RE);
@@ -824,6 +852,17 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   var pasteType = document.getElementById('pasteType');
   var plan = null;
 
+  function likhet(a, b){
+    if(!a || !b) return 0;
+    var prev = [], cur, i, j;
+    for(j = 0; j <= b.length; j++) prev[j] = j;
+    for(i = 1; i <= a.length; i++){
+      cur = [i];
+      for(j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return 1 - prev[b.length] / Math.max(a.length, b.length);
+  }
   function normB(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9åäöéü]/g, ''); }
   function matchTire(row){
     var same = tires.filter(function(r){ return r.dim === row.dim; });
@@ -831,7 +870,10 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     if(nb){
       var hit = same.filter(function(r){ return normB(r.brand) === nb; })[0] ||
                 same.filter(function(r){ var eb = normB(r.brand); return eb && (eb.indexOf(nb) === 0 || nb.indexOf(eb) === 0); })[0];
-      return hit || null;
+      if(hit) return hit;
+      var best = null, bestSim = 0.8;                      // tål enstaka fellästa bokstäver (t.ex. från en bild)
+      same.forEach(function(r){ var s = likhet(normB(r.brand), nb); if(s >= bestSim){ best = r; bestSim = s; } });
+      return best;
     }
     if(row.type) same = same.filter(function(r){ return r.type === row.type; });
     return same.length === 1 ? same[0] : null;
@@ -865,6 +907,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     plan = buildPlan();
     var c = {pris: 0, ny: 0, samma: 0, skip: 0};
     plan.items.forEach(function(i){ c[i.kind]++; });
+    c.skip += plan.bad.length;
     pasteRows.textContent = '';
     var order = {pris: 0, ny: 1, skip: 2, samma: 3};
     plan.items.slice().sort(function(a, b){ return order[a.kind] - order[b.kind]; }).forEach(function(i){
@@ -876,6 +919,12 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       if(i.kind === 'skip'){ tr.children[2].textContent = ''; var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + r.raw; tr.children[2].appendChild(raw); }
       pasteRows.appendChild(tr);
     });
+    plan.bad.forEach(function(l){
+      var tr = document.createElement('tr'); tr.className = 'skip';
+      ['Hittar ingen dimension', '–', '', '–', ''].forEach(function(v, k){ var td = document.createElement('td'); td.textContent = v; if(k === 0) td.className = 'st'; tr.appendChild(td); });
+      var raw = document.createElement('div'); raw.className = 'raw'; raw.textContent = 'Inklistrat: ' + l; tr.children[2].appendChild(raw);
+      pasteRows.appendChild(tr);
+    });
     plan.gone.forEach(function(g){
       var tr = document.createElement('tr'); tr.className = 'skip';
       [['Sätts som Slut', 'st'], [g.dim], [g.brand], [g.price + ' kr'], [g.type]].forEach(function(v){
@@ -883,11 +932,11 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       });
       pasteRows.appendChild(tr);
     });
-    document.getElementById('pasteWrap').hidden = !plan.items.length && !plan.gone.length;
+    document.getElementById('pasteWrap').hidden = !plan.items.length && !plan.gone.length && !plan.bad.length;
     var n = c.pris + c.ny + plan.gone.length;
     pasteSum.innerHTML = '';
     if(!pasteText.value.trim()){ pasteApply.disabled = true; pasteMsg.className = 'msg'; pasteMsg.textContent = ''; return; }
-    if(!plan.items.length){ pasteApply.disabled = true; pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Hittar inga däck i texten. Varje däck behöver en dimension, t.ex. 205/55R16.'; return; }
+    if(!plan.items.length && !plan.bad.length){ pasteApply.disabled = true; pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Hittar inga däck i texten. Varje däck behöver en dimension, t.ex. 205/55R16.'; return; }
     [['Nya priser', c.pris], ['Nya däck', c.ny], ['Sätts som Slut', plan.gone.length], ['Oförändrade', c.samma], ['Kunde inte läsas', c.skip]].forEach(function(x){
       if(!x[1]) return; var s = document.createElement('span'); s.textContent = x[0] + ': ' + x[1]; pasteSum.appendChild(s);
     });
@@ -900,11 +949,77 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   pasteText.addEventListener('input', function(){ clearTimeout(planTimer); planTimer = setTimeout(showPlan, 250); });
   pasteSlut.addEventListener('change', showPlan);
   pasteType.addEventListener('change', showPlan);
+  function openPaste(){
+    pasteText.value = ''; pasteSlut.checked = false; ocrNote.hidden = true;
+    pastePhoto.hidden = true; pastePhoto.classList.remove('big'); pastePhoto.removeAttribute('src');
+    showPlan(); pastePanel.hidden = false;
+  }
   document.getElementById('tirePaste').addEventListener('click', function(){
     if(!tires.length) return;
-    pasteText.value = ''; pasteSlut.checked = false; showPlan();
-    pastePanel.hidden = false; pasteText.focus();
+    openPaste(); pasteText.focus();
   });
+  /* ---------- läs prislista från bild (Tesseract, körs i webbläsaren) ---------- */
+  var TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var TESS_WORKER = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js';
+  var TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
+  var photoPicker = document.getElementById('photoPicker');
+  var pastePhoto = document.getElementById('pastePhoto');
+  var photoBtn = document.getElementById('pastePhotoBtn');
+  var ocrNote = document.getElementById('ocrNote');
+  var tessP = null;
+  function loadTess(){
+    if(!tessP) tessP = new Promise(function(res, rej){
+      var s = document.createElement('script'); s.src = TESS_JS;
+      s.onload = function(){ res(window.Tesseract); };
+      s.onerror = function(){ tessP = null; rej(new Error('kunde inte ladda bildläsaren')); };
+      document.head.appendChild(s);
+    });
+    return tessP;
+  }
+  function shrink(file){
+    return new Promise(function(res, rej){
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){
+        var sc = Math.min(1, 2200 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        pastePhoto.src = c.toDataURL('image/jpeg', .8); pastePhoto.hidden = false;
+        URL.revokeObjectURL(url); res(c);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('kunde inte öppna bilden')); };
+      img.src = url;
+    });
+  }
+  function readPhoto(file){
+    photoBtn.disabled = true; pasteApply.disabled = true;
+    pasteMsg.className = 'msg'; pasteMsg.textContent = 'Läser bilden… det kan ta en liten stund.';
+    Promise.all([loadTess(), shrink(file)]).then(function(x){
+      return x[0].createWorker(['swe', 'eng'], 1, {
+        workerPath: TESS_WORKER, corePath: TESS_CORE, langPath: new URL('ocr', location.href).href,
+        logger: function(m){ if(m.status === 'recognizing text') pasteMsg.textContent = 'Läser bilden… ' + Math.round(m.progress * 100) + ' %'; }
+      }).then(function(w){
+        return w.recognize(x[1]).then(function(r){ w.terminate(); return r.data.text; });
+      });
+    }).then(function(text){
+      photoBtn.disabled = false;
+      pasteText.value = (pasteText.value.trim() ? pasteText.value.trim() + '\n' : '') + text.trim();
+      ocrNote.hidden = false;
+      showPlan();
+      if(!plan || !plan.items.length){ pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Hittade inga däck i bilden. Ta en ny bild rakt ovanifrån i bra ljus, eller skriv in dem för hand.'; }
+    }).catch(function(err){
+      photoBtn.disabled = false;
+      pasteMsg.className = 'msg err'; pasteMsg.textContent = 'Kunde inte läsa bilden (' + (err && err.message || err) + '). Försök igen.';
+    });
+  }
+  photoBtn.addEventListener('click', function(){ photoPicker.value = ''; photoPicker.click(); });
+  photoPicker.addEventListener('change', function(){ if(photoPicker.files[0]) readPhoto(photoPicker.files[0]); });
+  pastePhoto.addEventListener('click', function(){ pastePhoto.classList.toggle('big'); });
+  document.getElementById('tirePhoto').addEventListener('click', function(){
+    if(!tires.length) return;
+    openPaste(); photoPicker.value = ''; photoPicker.click();
+  });
+
   document.getElementById('pasteClose').addEventListener('click', function(){ pastePanel.hidden = true; });
   pasteApply.addEventListener('click', function(){
     if(!plan) return;
