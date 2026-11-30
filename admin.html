@@ -39,6 +39,9 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 #view{flex:1;width:100%;border:0;background:#fff}
 .ghost{font:600 .95rem "Outfit",Arial,sans-serif;color:#fff;background:transparent;border:2px solid #8a9096;border-radius:8px;padding:8px 14px;cursor:pointer}
 .ghost:hover{border-color:#fff}
+.tiresbig{display:inline-flex;align-items:center;gap:8px;font:800 1rem "Outfit",Arial,sans-serif;color:var(--red);background:#fff;border:0;border-radius:999px;padding:9px 18px 9px 12px;cursor:pointer;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.tiresbig:hover{background:#ffe9e9}
+.tiresbig svg{width:22px;height:22px;flex:none}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .card{background:#fff;color:var(--ink);border-radius:12px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:24px}
 .card h2{margin:0 0 6px;font-size:1.4rem;font-weight:800}
@@ -93,12 +96,12 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 
 <div class="editor" id="editor" hidden>
   <div class="bar">
+    <button type="button" class="tiresbig" id="tiresBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Däckpriser</button>
     <div class="pages" id="pages"></div>
     <div class="hint">Klicka på en text eller bild för att ändra den. Tryck sen Spara.</div>
     <div class="actions">
       <span class="status" id="status" role="status"></span>
       <button type="button" class="ghost" id="undoBtn" hidden>Ångra</button>
-      <button type="button" class="ghost" id="tiresBtn" hidden>Däckpriser</button>
       <button type="button" class="ghost" id="historyBtn">Återställ</button>
       <button type="button" id="saveBtn" disabled>Spara</button>
     </div>
@@ -202,7 +205,9 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   function unlocked(){
     gateWrap.hidden = true; editor.hidden = false;
     buildTabs();
-    fetchInfo().then(function(){ openPage(PAGES[0][0]); });
+    var direct = /dack/i.test(location.hash);
+    fetchInfo().then(function(){ openPage(direct ? 'dack.html' : PAGES[0][0]); });
+    if(direct) openTires();
   }
 
   var saved = pin();
@@ -271,7 +276,6 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     });
   }
   function markTab(file){
-    tiresBtn.hidden = file !== 'dack.html';
     Array.prototype.forEach.call(pagesEl.children, function(b){
       if(b.getAttribute('data-file') === file) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -679,9 +683,11 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
   }
   function filterTires(){
     var q = tireSearch.value.trim().toLowerCase().replace(/\s+/g, '');
+    var onlyDim = /^[\d\/r.,-]+$/.test(q), qd = q.replace(/\D/g, '');
     tires.forEach(function(r){
       var hay = (String(r.dim) + String(r.brand)).toLowerCase().replace(/\s+/g, '');
-      r._tr.hidden = !!q && hay.indexOf(q) < 0;
+      var hit = !q || hay.indexOf(q) >= 0 || (onlyDim && qd && String(r.dim).replace(/\D/g, '').indexOf(qd) === 0);
+      r._tr.hidden = !hit;
     });
   }
   function loadTires(){
@@ -689,15 +695,25 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
     tiresMsg.className = 'msg'; tiresMsg.textContent = 'Laddar…';
     fetchRaw('dack.html').then(function(r){
       tires = parseTires(r.text); renderTires();
-      tiresMsg.textContent = tires.length + ' däck i listan.';
+      tiresMsg.textContent = tires.length + ' däck i listan. Sök på dimension och tryck Enter för att hoppa till priset.';
+      tireSearch.focus();
     }).catch(function(){ tiresMsg.className = 'msg err'; tiresMsg.textContent = 'Kunde inte hämta däcklistan. Försök igen om en stund.'; });
   }
 
+  function openTires(){
+    tiresPanel.hidden = false;
+    loadTires();
+  }
   tiresBtn.addEventListener('click', function(){
     if(dirty && !confirm('Du har ändringar som inte är sparade. Vill du slänga dem?')) return;
     if(dirty){ dirty = false; setDirty(false); if(cur) openPage(cur.file); }
-    tiresPanel.hidden = false;
-    loadTires();
+    openTires();
+  });
+  tireSearch.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    var row = tires.filter(function(r){ return !r._tr.hidden; })[0];
+    if(row){ var pr = row._tr.querySelector('input.price'); pr.focus(); pr.select(); }
   });
   tireSearch.addEventListener('input', filterTires);
   document.getElementById('tireAdd').addEventListener('click', function(){
