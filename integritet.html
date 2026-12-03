@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Integritet och kakor – Birsta Bilgummi</title>
 <meta name="description" content="Så hanterar Birsta Bilgummi dina uppgifter och vilka kakor sidan använder.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{
   --red:#d00000; --red-dark:#a30000; --red-soft:#ff6b6b;
@@ -476,7 +474,8 @@ body.modal-open{overflow:hidden}
 .legal p,.legal li{margin:0 0 10px}
 .legal ul{padding-left:1.2em;margin:0 0 10px}
 :root{color-scheme:light}
-html,body{background:#fff;color:#1d1f21}</style>
+html,body{background:#fff;color:#1d1f21}.kaka-status{margin-left:10px;color:var(--muted)}
+</style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -525,32 +524,34 @@ html,body{background:#fff;color:#1d1f21}</style>
         <p>Birsta Bilgummi AB, Falevägen 1, 863 33 Sundsbruk. Telefon 060-56 88 88, e-post <a href="mailto:info@birstabilgummi.se">info@birstabilgummi.se</a>.</p>
 
         <h2>Vilka uppgifter sparar vi?</h2>
-        <p>Det är bara när du själv skickar något via sidan som vi får uppgifter från dig. Det gäller när du bokar hjulinställning, beställer däck eller skickar en förfrågan om en tjänst.</p>
+        <p>Det är bara när du själv skickar något via sidan som vi får uppgifter från dig. Det gäller när du beställer däck eller skickar ett meddelande via "Mejla oss".</p>
         <ul>
-          <li>Telefonnummer och registreringsnummer</li>
-          <li>Vilken dag och tid du bokat, eller vilket däck eller vilken tjänst det gäller</li>
+          <li>När du beställer däck: telefonnummer, vilket däck du vill ha och hur många</li>
+          <li>När du mejlar oss: namn, telefonnummer och e-postadress</li>
           <li>Eventuellt meddelande du skriver själv</li>
         </ul>
 
         <h2>Varför sparar vi dem?</h2>
-        <p>För att kunna ta emot din bokning eller beställning och ringa upp dig. Den rättsliga grunden är att vi behöver uppgifterna för att kunna genomföra det du har bett om.</p>
+        <p>För att kunna ta emot din beställning eller ditt meddelande och kunna svara dig. Den rättsliga grunden är att vi behöver uppgifterna för att kunna genomföra det du har bett om.</p>
 
         <h2>Var sparas de och hur länge?</h2>
-        <p>Uppgifterna sparas i ett kalkylark hos Google och skickas som e-post till oss. Google är vårt personuppgiftsbiträde. Vi rensar bokningar och förfrågningar regelbundet och sparar dem inte längre än 12 månader.</p>
+        <p>Uppgifterna sparas i ett kalkylark hos Google och skickas som e-post till oss. Google är vårt personuppgiftsbiträde. Vi rensar beställningar och meddelanden regelbundet och sparar dem inte längre än 12 månader.</p>
 
         <h2>Dina rättigheter</h2>
         <p>Du kan be oss att visa vilka uppgifter vi har om dig, rätta dem eller radera dem. Du kan också invända mot hur vi använder dem eller be oss begränsa användningen. Hör av dig till oss via e-post eller telefon ovan. Om du är missnöjd kan du klaga hos Integritetsskyddsmyndigheten (IMY), <a href="https://www.imy.se" target="_blank" rel="noopener">imy.se</a>.</p>
 
-        <h2>Kakor och liknande</h2>
+        <h2 id="kakor">Kakor och liknande</h2>
         <ul>
-          <li>Sidan använder inga kakor för spårning eller reklam, och ingen webbstatistik.</li>
-          <li>Sidan sparar en liten notering i din webbläsare så att nyhetsrutan inte visas flera gånger under samma besök. Den försvinner när du stänger fliken.</li>
-          <li>Typsnitten hämtas från Google Fonts, och Google får då se din IP-adress.</li>
-          <li>Vårt Facebook-flöde visas på startsidan. Facebook får då uppgifter om ditt besök enligt sina egna villkor.</li>
-          <li>Kartan på startsidan visas direkt och hämtas då från Google, som får uppgifter om ditt besök. Länkarna till "Öppna i kartor" öppnar Google Maps först när du trycker på dem.</li>
+          <li>Sidan använder inga kakor för reklam och ingen webbstatistik.</li>
+          <li>På startsidan visas en karta från Google och vårt flöde från Facebook. De hämtas bara om du har godkänt kakor. Google och Facebook sätter då egna kakor och får uppgifter om ditt besök, enligt sina egna villkor.</li>
+          <li>Väljer du "Bara nödvändiga" laddas varken kartan eller Facebook-flödet. Du kan fortfarande öppna kartan via knappen "Öppna i kartor", som öppnar Google Maps först när du trycker på den.</li>
+          <li>Ditt val sparas i din webbläsare så att du inte behöver svara varje gång. Det är den enda uppgift sidan själv sparar hos dig.</li>
+          <li>Typsnitten ligger på vår egen sida, så inga uppgifter skickas till Google för dem.</li>
         </ul>
+        <p><button class="btn" type="button" id="kakaAndra">Ändra ditt val om kakor</button> <span class="kaka-status" id="kakaStatus" role="status"></span></p>
+        <p>Har du godkänt kakor tidigare kan Google och Facebook ha sparat egna kakor i din webbläsare. Dem tar du bort i webbläsarens inställningar.</p>
 
-        <p class="fine">Senast uppdaterad: oktober 2026.</p>
+        <p class="fine">Senast uppdaterad: december 2026.</p>
       </div>
     </div>
   </section>
@@ -678,4 +679,14 @@ var PREVIEW_LINKS = {};
 
 
 
+<script>
+/* Ändra val om kakor: glömmer valet så att frågan visas igen på startsidan. */
+(function(){
+  var b=document.getElementById('kakaAndra'), st=document.getElementById('kakaStatus');
+  function las(){ try{ return localStorage.getItem('birstaKakor'); }catch(e){ return null; } }
+  function text(){ var v=las(); st.textContent = v==='ja' ? 'Du har godkänt kakor.' : v==='nej' ? 'Du har valt bara nödvändiga.' : 'Du har inte gjort något val än.'; }
+  b.addEventListener('click',function(){ try{ localStorage.removeItem('birstaKakor'); }catch(e){} st.textContent='Ditt val är borttaget. Du får frågan igen när du går till startsidan.'; });
+  text();
+})();
+</script>
 </body></html>
