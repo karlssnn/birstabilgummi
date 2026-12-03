@@ -455,11 +455,6 @@ body.modal-open{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){.modal:not([hidden]){animation:modalfade .25s ease}}
 @keyframes modalfade{from{opacity:0}to{opacity:1}}
 .modal-card{border-top:7px solid var(--red)!important;position:relative;width:100%;max-width:600px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:30px 26px 24px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
-.modal .news{background:transparent;border:0;padding:0;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:16px;max-width:none}
-.modal .news-body h3{text-align:center;font-size:2.1rem}
-.modal .news-logo img{width:170px}
-.modal .news-acts{justify-content:center}
-.modal-skip{margin-top:12px}
 .modal-close{position:absolute;top:8px;right:8px;width:46px;height:46px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:2.2rem;line-height:1;cursor:pointer}
 .modal-close:hover{background:rgba(0,0,0,.08)}
 
@@ -661,14 +656,6 @@ html,body{background:#fff;color:#1d1f21}</style>
     </div>
   </section>
 
-  <div class="modal" id="newsModal" hidden="">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
-      <button class="modal-close" type="button" data-close="" aria-label="Stäng">×</button>
-      <div class="modal-body"></div>
-      <button class="btn btn-light modal-skip" type="button" data-close="">Stäng</button>
-    </div>
-  </div>
-
   <div class="modal" id="mailModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mailModalTitle">
       <button class="modal-close" type="button" data-close aria-label="Stäng">×</button>
@@ -782,47 +769,6 @@ function parseCSV(t){
 })();
 
 
-/* ===== Nyhet som ruta över hela skärmen när man kommer in på startsidan =====
-   Visas en gång per besök. Lägg ?nyhet=1 efter adressen för att visa den igen. */
-(function(){
-  var modal=document.getElementById('newsModal'), src=document.querySelector('#aktuellt .news');
-  if(!modal||!src) return;
-  var KEY='birstaNyhetSedd', last=null;
-  function seen(){ try{ return sessionStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
-  function mark(){ try{ sessionStorage.setItem(KEY,'1'); }catch(e){} }
-  function focusables(){ return Array.prototype.slice.call(modal.querySelectorAll('button,a[href]')).filter(function(x){ return !x.hidden&&x.offsetParent!==null; }); }
-  function open(){
-    if(window.__newsOff) return;
-    var page=modal.closest('main'); if(page&&page.hidden) return;
-    var host=modal.querySelector('.modal-body'); host.textContent='';
-    var c=src.cloneNode(true); host.appendChild(c);
-    var h=c.querySelector('h3'); if(h) h.id='newsModalTitle';
-    last=document.activeElement;
-    modal.hidden=false; document.body.classList.add('modal-open');
-    var f=focusables(); if(f.length) f[0].focus();
-    mark();
-  }
-  function close(){
-    modal.hidden=true; document.body.classList.remove('modal-open');
-    if(last&&last.focus){ try{ last.focus(); }catch(e){} }
-  }
-  modal.addEventListener('click',function(e){
-    if(e.target===modal||e.target.closest('[data-close]')||e.target.closest('a[href]')) close();
-  });
-  document.addEventListener('keydown',function(e){
-    if(modal.hidden) return;
-    if(e.key==='Escape'){ close(); return; }
-    if(e.key==='Tab'){
-      var f=focusables(); if(!f.length) return;
-      var first=f[0], lastEl=f[f.length-1];
-      if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); lastEl.focus(); }
-      else if(!e.shiftKey&&document.activeElement===lastEl){ e.preventDefault(); first.focus(); }
-    }
-  });
-  var force=/[?&]nyhet=1/.test(location.search);
-  setTimeout(function(){ if(force||!seen()) open(); },900);
-})();
-
 /* ===== Data direkt från Google Kalkylark via Apps Script (API_URL) ===== */
 (function(){
   if(!API_URL) return;
@@ -836,7 +782,7 @@ function parseCSV(t){
     Array.prototype.forEach.call(document.querySelectorAll('[data-info-href]'),function(a){
       var v=info[a.getAttribute('data-info-href')]; if(v){ a.href=v; a.hidden=false; }
     });
-    if(info.nyhet_rubrik==='-'){ window.__newsOff=true; var nw=document.getElementById('aktuellt'); if(nw) nw.hidden=true; var nm=document.getElementById('newsModal'); if(nm&&!nm.hidden){ nm.hidden=true; document.body.classList.remove('modal-open'); } }
+    if(info.nyhet_rubrik==='-'){ window.__newsOff=true; var nw=document.getElementById('aktuellt'); if(nw) nw.hidden=true; }
     if(typeof DACK!=='undefined' && d.dack && d.dack.length){
       var out=[];
       d.dack.forEach(function(r){
