@@ -17,35 +17,23 @@ Sidan är nu publicerad. Under **Settings → Pages** finns även ett val för a
 
 > Repot måste vara **Public** för att gratis-Pages ska fungera. Här finns inga hemligheter, bara sidans egna filer.
 
-## Ändra priser, däck och öppettider (utan GitHub)
+## Ändra hemsidan: admin-sidan
 
-Det görs i två Google-kalkylark. Ändringen syns på sidan så fort någon laddar om den.
+Allt ändras på **admin.html** (t.ex. `https://karlssnn.github.io/birstabilgummi/admin.html`). Sidan ser ut som hemsidan, och man klickar på en text eller bild för att ändra den. Koden kollas av ett separat Google Apps Script, som också sparar ändringarna.
 
-**Däck-arket** har en rad per däck med kolumnerna *Märke, Dimension, Pris, Status, Typ*.
+- **Texter och bilder:** klicka, ändra, tryck **Spara**. Syns efter några minuter.
+- **Däckpriser:** knappen **Däckpriser** (eller `admin.html#dackpriser`). Där kan man ändra i listan, klistra in en prislista eller ta bild på en lista. Ändringarna visas innan de sparas.
+- **Ångra / Återställ:** tar tillbaka tidigare versioner.
 
-| Vill du... | Gör så här |
-|---|---|
-| Ändra ett pris | Ändra siffran i kolumnen *Pris* |
-| Lägga till ett däck | Ny rad. Dimension skrivs t.ex. `205/55R16`, pris bara med siffror |
-| Lägga till vinterdäck | Skriv **Vinter** i kolumnen *Typ* (annars räknas det som sommardäck) |
-| Ta bort ett däck som är slut | Skriv **Slut** i *Status* |
-| Visa ett däck som beställningsvara | Skriv **Beställning** i *Status*. Det visas då under *Beställ däck* |
-
-**Info-arket** har kolumnerna *Nyckel* och *Värde*.
+**Info-arket** (*Nyckel* och *Värde*) styr det som ändras direkt utan att sidan behöver byggas om. Det sköts också från admin-sidan:
 
 | Nyckel | Vad det styr |
 |---|---|
-| `banner` | Gul text högst upp på alla sidor, t.ex. "Stängt vecka 28". Tomt = ingen banner |
-| `oppettider_vardag` | Tiderna måndag–fredag, bara klockslagen, t.ex. `07:30–16:00`. Syns längst ner på startsidan och på fälgsidan |
-| `oppettider_lordag`, `oppettider_sondag` | Tiderna lördag och söndag, t.ex. `10:00–14:00`. Tomt = "Stängt" |
-| `pris_hjulinstallning` | Priset på hjulinställning |
-| `pris_dackbyte` | Priset på däckbyte |
-| `nyhet_rubrik`, `nyhet_text` | Rubrik och text i nyhetsrutan som kommer upp när man går in på sidan. Skriv `-` i rubriken för att dölja rutan |
-| `nyhet_lank`, `nyhet_lanktext` | Lägger till en knapp med länk i nyhetsrutan |
+| `banner` | Rött meddelande under menyn på alla sidor. Tomt = inget meddelande |
+| `oppettider_vardag`, `oppettider_lordag`, `oppettider_sondag` | Öppettiderna, bara klockslagen, t.ex. `07:30–16:00`. Tomt = "Stängt" |
+| `pris_hjulinstallning`, `pris_dackbyte` | Priserna på hjulinställning och däckbyte |
 
-Tre regler så att inget går sönder: ändra aldrig rubrikraden eller kolumnernas ordning, skriv bara siffror i *Pris*, och behåll bokstaven R i dimensionen (`205/55R16`).
-
-Det som är i arken är synligt för alla som kan sidan. Skriv därför inget där som inte är offentligt, t.ex. inköpspriser.
+Det som står i arket är synligt för alla. Skriv inget där som inte är offentligt, t.ex. inköpspriser.
 
 ## Bokningar, beställningar och förfrågningar
 
@@ -53,11 +41,9 @@ När en kund bokar hjulinställning, beställer däck eller skickar en förfråg
 
 Vill du avboka en tid skriver du **Avbokad** i kolumnen *Status* på raden i fliken *Bokningar*. Då blir tiden ledig igen.
 
-## Ändra texter, bilder eller utseende
+## Ändra utseende eller kod
 
-1. Öppna repot på github.com och tryck på filen som ska ändras (t.ex. `tjanster.html`).
-2. Eller: tryck **Add file → Upload files** och släpp in den nya filen med **samma namn**. Den ersätter den gamla.
-3. Tryck **Commit changes**. Ändringen syns på sidan efter ungefär en minut.
+Texter, bilder och däckpriser ändras på admin-sidan. Större ändringar av utseende eller funktion görs i filerna här i repot.
 
 ## Filerna i repot
 
@@ -70,7 +56,11 @@ Vill du avboka en tid skriver du **Avbokad** i kolumnen *Status* på raden i fli
 | `tjanster.html` | Övriga tjänster och förfrågan |
 | `integritet.html` | Integritet och kakor |
 | `404.html` | Sidan som visas om länken inte finns |
-| `config.js` | Adressen till tjänsten som kopplar sidan till kalkylarken |
+| `admin.html` | Admin-sidan där chefen ändrar hemsidan (visas inte på Google) |
+| `config.js` | Adresserna till tjänsterna som kopplar sidan till kalkylarken och admin-sidan |
+| `img/` | Bilderna på sidan, och `dela.jpg` som visas när någon delar en länk |
+| `fonts.css`, `fonts/` | Typsnittet Outfit |
+| `ocr/` | Språkfiler som admin-sidan använder för att läsa prislistor från bilder |
 | `favicon.svg`, `favicon.png` | Ikonen i webbläsarfliken |
 | `robots.txt` | Låter sökmotorer läsa sidan |
 
@@ -78,19 +68,29 @@ Vill du avboka en tid skriver du **Avbokad** i kolumnen *Status* på raden i fli
 
 Kalkylarken och tjänsten (Google Apps Script) ligger just nu i det Google-konto där de skapades. För att firman ska äga dem:
 
-1. Skapa de två arken (*Däck* och *Info*) i firmans Google-konto med samma kolumner.
+1. Skapa Info-arket och bokningsarket i firmans Google-konto med samma kolumner.
 2. Lägg tjänstens kod i ett nytt Apps Script-projekt i firmans konto, byt de två ark-ID:na och mejladressen längst upp i koden, kör `setup` och distribuera som webbapp med *Åtkomst: Alla*.
 3. Byt adressen i filen `config.js` mot den nya webbappens adress.
 
-## Egen domän (birstabilgummi.se) – gör detta sist
+## Flytta till birstabilgummi.se – gör detta sist
 
-1. Gå till **Settings → Pages → Custom domain**, skriv in domänen och spara.
-2. Ändra DNS-inställningarna hos den som sköter domänen enligt de värden GitHub visar där.
-3. Säg inte upp den gamla hemsidetjänsten förrän den nya sidan fungerar på den riktiga adressen.
+Den här sidan ska ersätta den gamla på birstabilgummi.se. Gör så här, i den här ordningen:
+
+1. **GitHub:** gå till **Settings → Pages → Custom domain**, skriv `birstabilgummi.se` och spara. Kryssa i *Enforce HTTPS* när det går.
+2. **DNS:** ändra inställningarna hos den som sköter domänen enligt de värden GitHub visar.
+3. **Byt adressen i filerna** från `https://karlssnn.github.io/birstabilgummi/` till `https://birstabilgummi.se/`:
+   - `og:image` på alla sidor (delningsbilden)
+   - `image` och `logo` i företagsuppgifterna (`application/ld+json`) på startsidan
+   - `SITE` i `admin.html`
+4. **Lägg till huvudadress** på varje sida: `<link rel="canonical" href="https://birstabilgummi.se/dack.html">` osv.
+5. **Skapa `sitemap.xml`** med alla sidor (inte admin.html och 404.html) och lägg till raden `Sitemap: https://birstabilgummi.se/sitemap.xml` i `robots.txt`.
+6. **Gamla adresser:** kolla vilka sidor den gamla hemsidan hade (t.ex. `/kontakt`, `/dack`). Se till att de leder till rätt ny sida, annars tappar ni placeringar på Google.
+7. **Google Search Console:** lägg till birstabilgummi.se, skicka in sitemapen och kolla att sidorna kommer med.
+8. **Google-företagsprofilen:** kolla att länken till hemsidan, öppettiderna och telefonnumret stämmer.
+9. Säg inte upp den gamla hemsidetjänsten förrän den nya sidan funkar på den riktiga adressen.
 
 ## Innan ni publicerar – kolla särskilt
 
 - Att **öppettiderna** i Info-arket är rätta och skrivna som kunden ska läsa dem (bara klockslagen, t.ex. `07:30–16:00`).
 - Att texten på `integritet.html` stämmer med hur ni arbetar. Den säger bland annat att bokningar och förfrågningar sparas högst 12 månader, och då måste ni rensa arket med jämna mellanrum.
-- Att ni får visa **Pirelli-nyheten**, och lägg gärna in en länk till testerna i Info-arket (`nyhet_lank`).
-- Att priserna, dimensionerna och märkena i Däck-arket stämmer.
+- Att priserna, dimensionerna och märkena under **Däckpriser** på admin-sidan stämmer.
