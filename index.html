@@ -201,6 +201,7 @@ footer a{text-underline-offset:3px}
 .topbild .bilder{position:absolute;inset:0;margin:0}
 .topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
 .topbild .bilder img.syns{opacity:1}
+.topbild .bilder img.ljusare{filter:brightness(1.9) contrast(1.05);object-position:30% center}
 .topbild .bilder img:first-child{opacity:1}
 .topbild .bilder.igang img:first-child:not(.syns){opacity:0}
 .topbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.35));pointer-events:none}
@@ -564,7 +565,7 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
     <div class="bilder" id="toppBilder">
       <img src="img/topp-1.webp" srcset="img/topp-1-liten.webp 900w, img/topp-1.webp 1493w" sizes="100vw" width="1493" height="640" alt="Vinterdäck i rök" fetchpriority="high">
       <img src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre vinterdäck bredvid varandra" loading="lazy">
-      <img src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre däck i rött ljus" loading="lazy">
+      <img src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre däck i rött ljus" loading="lazy" class="ljusare">
       <img src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="Hjul med fälg mot en vägg i verkstaden" loading="lazy">
       <img src="img/topp-5.webp" srcset="img/topp-5-liten.webp 900w, img/topp-5.webp 1493w" sizes="100vw" width="1493" height="640" alt="Närbild på däckmönster" loading="lazy">
     </div>
