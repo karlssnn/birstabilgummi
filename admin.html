@@ -113,6 +113,47 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
 .ptable td:nth-child(5){white-space:nowrap}
 .ptable tr.off td:first-child{opacity:1}
 @media (max-width:640px){.hint{display:none}.actions{width:100%;justify-content:space-between}}
+
+/* ===== Mörk admin-sida, samma stil som hemsidan ===== */
+body{background:#111315;color:#eceeef}
+.gate-head{background:#0c0e10;border-bottom:3px solid var(--red)}
+.gate-head img{content:url(img/logo-mork.png)}
+.gate-head span{color:#fff}
+.gate h1{color:#fff}
+.gate p{color:#a9afb4}
+.gate input{background:#0c0e10;color:#fff;border-color:#3a3f44}
+.gate input:focus{border-color:var(--red);outline:none}
+.bar{background:#0c0e10;border-bottom:3px solid var(--red)}
+#view{background:#111315}
+.overlay{background:rgba(0,0,0,.7)}
+.card{background:#181b1e;color:#eceeef;border:1px solid #2f3439;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card p,.card li small{color:#a9afb4}
+.card li{border-top-color:#2d3237}
+.card .close{background:#2a2e32;color:#fff}
+.card .close:hover{background:#353a3f}
+.card .msg.ok{color:#7ee2a0}
+.card .msg.err{color:#ff7a7a}
+.tools input,#pasteText,.pasteopts select{background:#0c0e10;color:#fff;border-color:#3a3f44}
+.tools .ghostbtn,.photobtn{background:transparent;color:#fff;border-color:var(--red)}
+.tools .ghostbtn:hover,.photobtn:hover{background:#2a0d0d}
+.tablewrap{border-color:#2d3237}
+.tires th{background:#1f2326;color:#fff;border-bottom-color:#2d3237}
+.tires td{border-bottom-color:#23272b}
+.tires input,.tires select{color:#eceeef}
+.tires select option{background:#181b1e;color:#fff}
+.tires input:hover,.tires select:hover{border-color:#3a3f44}
+.tires input:focus,.tires select:focus{background:#0c0e10}
+.tires tr.changed td{background:#3a3000}
+.tires tr.bad td{background:#4a1414}
+.tires .del{color:#ff6b6b}
+.foot .primary:disabled,#saveBtn:disabled{background:#3a3f44;color:#a9afb4}
+#pastePhoto{background:#0c0e10;border-color:#3a3f44}
+.ocrnote{background:#3a3000;color:#ffd27a!important}
+.ptable tr.pris .st{color:#ffd27a}.ptable tr.pris td{background:#2e2700}
+.ptable tr.ny .st{color:#7ee2a0}.ptable tr.ny td{background:#0f2a1a}
+.ptable tr.warn td{background:#3d2200!important}
+.ptable .warnmsg{color:#ffb066}
+.ptable tr.skip .st,.ptable tr.slut .st{color:#ff7a7a}
 </style>
 </head>
 <body>
@@ -397,7 +438,7 @@ body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 "Outfit",A
       '[data-edit-dirty]{box-shadow:0 0 0 3px #ffd84d}' +
       '#notice[data-edit-kind="banner"]{display:block!important;min-height:2.6em}' +
       '.svc .price[data-edit-kind]{display:block!important;min-width:120px;min-height:1.5em}' +
-      '.svc .price[data-edit-kind]:empty:not(:focus)::before{content:"+ Skriv pris";font-size:1rem;font-weight:700;color:#1a73e8;border:2px dashed #1a73e8;border-radius:8px;padding:6px 12px;white-space:nowrap}' +
+      '.svc .price[data-edit-kind]:empty:not(:focus)::before{content:"+ Skriv pris";font-size:1rem;font-weight:700;color:#fff;border:2px dashed rgba(255,255,255,.55);border-radius:8px;padding:6px 12px;white-space:nowrap}' +
       '#notice:empty:not(:focus)::before{content:"Klicka här om du vill visa ett meddelande här. Lämna tomt så syns det inte.";opacity:.85;font-weight:500}' +
       '#notice:focus{outline:3px solid #fff!important;outline-offset:-6px;caret-color:#fff}' +
       '#notice:focus:empty::before{content:"Skriv meddelandet här…";opacity:.45;font-weight:500;pointer-events:none}';
