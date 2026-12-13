@@ -522,6 +522,21 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 .kakor .btn-nej{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:11px 18px}
 .kakor .btn-nej:hover{background:var(--ink);color:var(--bg)}
 @media (max-width:900px){.kakor{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Mörk del under bildspelet, så den hänger ihop med bilderna ===== */
+.topbild + .hero.start{background:linear-gradient(180deg,#0c0e10 0%,#15181b 100%);color:#fff;padding:44px 0 64px;position:relative}
+.topbild + .hero.start::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--red)}
+.topbild + .hero.start .dropins{margin-top:0}
+.topbild + .hero.start .dropin,.topbild + .hero.start .dropin span{color:#e6e8ea}
+.topbild + .hero.start .dropin b.book{background:#fff;color:#111}
+.topbild + .hero.start .choice{background:linear-gradient(180deg,#22262a 0%,#181b1e 100%);color:#fff;border:1px solid #2f3439;border-bottom:4px solid var(--red);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.topbild + .hero.start .choice .pic{background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 65%);border-radius:8px}
+.topbild + .hero.start .choice .pic img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.topbild + .hero.start .choice .d{color:#aeb4b9}
+.topbild + .hero.start .choice:hover{background:linear-gradient(180deg,#2a0d0d 0%,#1b0b0b 100%);border-color:var(--red);transform:translateY(-4px)}
+.topbild + .hero.start .choice:hover .d{color:#e6e8ea}
+.topbild + .hero.start .choice:hover .t{color:#fff}
+@media (prefers-reduced-motion:reduce){.topbild + .hero.start .choice:hover{transform:none}}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
