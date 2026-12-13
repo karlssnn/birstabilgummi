@@ -503,6 +503,14 @@ html,body{background:#fff;color:#1d1f21}
 .hero.medbild.dackbild .wrap{width:100%}
 .hero.medbild.dackbild .hero-bild{filter:brightness(.75) blur(1.5px);transform:scale(1.04)}
 .hero.medbild.dackbild::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.82) 0%,rgba(0,0,0,.6) 55%,rgba(0,0,0,.4) 100%)}
+
+/* Bildspel högst upp på undersidorna */
+.hero.medbild .hero-bild{opacity:0;transition:opacity 1.6s ease}
+.hero.medbild .hero-bild.syns,.hero.medbild .hero-bild:first-of-type{opacity:1}
+.hero.medbild.igang .hero-bild:not(.syns){opacity:0}
+.hero.medbild .hero-bild.ljusare{filter:brightness(1.9) contrast(1.05)}
+@media (prefers-reduced-motion:no-preference) and (min-width:761px){.hero.medbild .hero-bild.syns{animation:rull 9s linear both}}
+@keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
@@ -546,7 +554,11 @@ html,body{background:#fff;color:#1d1f21}
 
 <main>
   <div class="hero page solo medbild dackbild">
-    <img class="hero-bild" src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="" fetchpriority="high">
+    <img class="hero-bild" src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre vinterdäck bredvid varandra" fetchpriority="high">
+    <img class="hero-bild" src="img/topp-5.webp" srcset="img/topp-5-liten.webp 900w, img/topp-5.webp 1493w" sizes="100vw" width="1493" height="640" alt="" loading="lazy">
+    <img class="hero-bild" src="img/topp-1.webp" srcset="img/topp-1-liten.webp 900w, img/topp-1.webp 1493w" sizes="100vw" width="1493" height="640" alt="" loading="lazy">
+    <img class="hero-bild ljusare" src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="" loading="lazy">
+    <img class="hero-bild" src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="" loading="lazy">
     <div class="wrap">
       <div>
         <h1 class="fit-line" data-max="130">Däck</h1>
@@ -1223,4 +1235,19 @@ var PREVIEW_LINKS = {};
 
 
 
+<script>
+/* Bildspelet högst upp: byter bild var 6:e sekund (står still om man valt mindre rörelse) */
+(function(){
+  var box=document.querySelector('.hero.medbild'); if(!box) return;
+  var imgs=box.querySelectorAll('.hero-bild'); if(imgs.length<2) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang');
+  setInterval(function(){
+    if(document.hidden) return;
+    var next=(i+1)%imgs.length, n=imgs[next];
+    function go(){ imgs[i].classList.remove('syns'); n.classList.add('syns'); i=next; }
+    if(n.complete&&n.naturalWidth) go(); else { n.loading='eager'; n.addEventListener('load',go,{once:true}); }
+  },6000);
+})();
+</script>
 </body></html>
