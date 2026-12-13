@@ -196,6 +196,22 @@ footer a{text-underline-offset:3px}
 .hero.start h1{font-size:clamp(1.4rem,5.2vw,5rem)}
 .fit-line{display:inline-block;white-space:nowrap;max-width:none}
 .hero.start .sub{max-width:44ch}
+/* ===== Stor bild högst upp med bildspel ===== */
+.topbild{position:relative;overflow:hidden;background:#0c0e10;color:#fff;min-height:clamp(380px,42vw,620px);display:flex;align-items:center;text-align:center}
+.topbild .bilder{position:absolute;inset:0;margin:0}
+.topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+.topbild .bilder img.syns{opacity:1}
+.topbild .bilder img:first-child{opacity:1}
+.topbild .bilder.igang img:first-child:not(.syns){opacity:0}
+.topbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.35));pointer-events:none}
+.topbild .wrap{position:relative;z-index:1;width:100%;padding-top:40px;padding-bottom:40px}
+.topbild h1{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.topbild .sub{color:#fff!important;font-size:clamp(1.2rem,3vw,2.2rem);font-weight:600;margin:10px auto 0;max-width:none;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:no-preference){
+  .topbild .bilder img.syns{animation:rull 9s linear both}
+  @keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
+}
+@media (max-width:760px){.topbild{min-height:420px}.topbild .bilder img{object-position:20% center}}
 .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:38px}
 .choice{display:flex;flex-direction:column;gap:14px;background:#fff;color:#1d1f21;text-decoration:none;border-radius:10px;border-bottom:7px solid var(--red);padding:22px;text-align:left}
 .choice .head{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -544,10 +560,21 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 <div class="notice" id="notice" hidden=""></div>
 
 <main>
+  <div class="topbild">
+    <div class="bilder" id="toppBilder">
+      <img src="img/topp-1.webp" srcset="img/topp-1-liten.webp 900w, img/topp-1.webp 1493w" sizes="100vw" width="1493" height="640" alt="Vinterdäck i rök" fetchpriority="high">
+      <img src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre vinterdäck bredvid varandra" loading="lazy">
+      <img src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre däck i rött ljus" loading="lazy">
+      <img src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="Hjul med fälg mot en vägg i verkstaden" loading="lazy">
+      <img src="img/topp-5.webp" srcset="img/topp-5-liten.webp 900w, img/topp-5.webp 1493w" sizes="100vw" width="1493" height="640" alt="Närbild på däckmönster" loading="lazy">
+    </div>
+    <div class="wrap">
+      <h1 class="fit-line" data-max="110">KÖP DÄCK &amp; FÄLG</h1>
+      <p class="sub">Tryggt, enkelt och till rätt pris.</p>
+    </div>
+  </div>
   <div class="hero start">
     <div class="wrap">
-      <h1 class="fit-line" data-max="88">KÖP DÄCK &amp; FÄLG</h1>
-      <p class="sub">Tryggt, enkelt och till rätt pris.</p>
       <div class="dropins">
         <p class="dropin"><b>Drop in</b><span>Däck, däckbyte och fälgar. Kom förbi, du behöver inte boka.</span></p>
         <p class="dropin"><b class="book">Ring oss</b><span>Hjulinställning bokar vi in tillsammans. Ring eller mejla oss.</span></p>
@@ -779,6 +806,19 @@ function fitLines(){
   });
 }
 window.addEventListener('resize',fitLines);
+/* Bildspelet högst upp: byter bild var 6:e sekund (står still om man valt mindre rörelse) */
+(function(){
+  var box=document.getElementById('toppBilder'); if(!box) return;
+  var imgs=box.querySelectorAll('img'); if(imgs.length<2) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang');
+  setInterval(function(){
+    if(document.hidden) return;
+    var next=(i+1)%imgs.length, n=imgs[next];
+    function go(){ imgs[i].classList.remove('syns'); n.classList.add('syns'); i=next; }
+    if(n.complete&&n.naturalWidth) go(); else { n.loading='eager'; n.addEventListener('load',go,{once:true}); }
+  },6000);
+})();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitLines);
 fitLines();
 /* Info från Google Kalkylark (banner och öppettider).
