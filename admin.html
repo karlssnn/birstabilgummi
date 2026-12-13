@@ -154,6 +154,34 @@ body{background:#111315;color:#eceeef}
 .ptable tr.warn td{background:#3d2200!important}
 .ptable .warnmsg{color:#ffb066}
 .ptable tr.skip .st,.ptable tr.slut .st{color:#ff7a7a}
+
+/* ===== Mobil: kompakt verktygsrad och däcklista som kort ===== */
+@media (max-width:640px){
+  .bar{gap:8px;padding:8px 10px}
+  .tiresbig{order:0;padding:7px 14px 7px 10px;font-size:.95rem}
+  .tiresbig svg{width:18px;height:18px}
+  .bar .actions{order:1;width:auto;margin-left:auto;gap:8px;justify-content:flex-end}
+  .bar .actions .ghost{padding:6px 10px;font-size:.9rem}
+  #saveBtn{padding:8px 18px}
+  .bar .actions .status{display:none}
+  .pages{order:2;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  .pages::-webkit-scrollbar{display:none}
+  .pages button{flex:none;padding:5px 12px;font-size:.9rem}
+  #statusMobil{display:block}
+  .card.wide .tools input{flex-basis:100%}
+  .card.wide .tools button{flex:1}
+  .tires:not(.ptable){min-width:0}
+  .tires:not(.ptable) thead{display:none}
+  .tires:not(.ptable) tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 10px;border-bottom:1px solid #2d3237}
+  .tires:not(.ptable) td{padding:0;border:0}
+  .tires:not(.ptable) td:nth-child(3){grid-column:1/-1}
+  .tires:not(.ptable) td:nth-child(6){grid-column:1/-1;text-align:right}
+  .tires:not(.ptable) input,.tires:not(.ptable) select{border-color:#3a3f44;background:#0c0e10;font-size:1rem}
+  .tires:not(.ptable) td:nth-child(1) input{font-weight:700}
+  .foot .msg{flex-basis:100%}
+  .foot button{flex:1}
+}
+@media (max-width:640px){#status:not(:empty){display:block;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;background:#181b1e;border:1px solid #2f3439;border-radius:10px;padding:10px 14px;text-align:center}}
 </style>
 </head>
 <body>
