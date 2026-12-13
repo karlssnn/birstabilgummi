@@ -55,3 +55,8 @@ header .menu-btn{border-color:#fff!important;color:#fff!important}
 }
 .notice{box-shadow:none}
 main a.soc,main a.soc .nm{color:#fff!important}
+/* Mobil: bilden högst upp på undersidorna zoomas inte in, så däcken inte blir för stora */
+@media (max-width:760px){
+  .hero.medbild .hero-bild{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:auto!important;height:40%!important;min-width:0!important;max-width:none!important;object-fit:contain!important;transform:translate(-50%,-50%)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%)}
+}
+@media (max-width:760px){.hero.medbild.dackbild .hero-bild{filter:brightness(.9)}}
