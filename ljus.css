@@ -1,0 +1,13 @@
+/* ===== Ljust läge: delen under bilderna högst upp blir ljus =====
+   Används bara när telefonen eller datorn har ljust läge. */
+.topbild + .hero.start{background:#fff;color:#1d1f21}
+.topbild + .hero.start .dropin,.topbild + .hero.start .dropin span{color:#1d1f21}
+.topbild + .hero.start .dropin b.book{background:#1d1f21;color:#fff}
+.topbild + .hero.start .choice,.hero.medbild + #sasong .sbtn{background:#e5e7e9;color:#1d1f21;border:2px solid #d9dcde;border-bottom:7px solid var(--red);box-shadow:none}
+.topbild + .hero.start .choice .pic,.hero.medbild + #sasong .sbtn .pic{background:none}
+.topbild + .hero.start .choice .pic img,.hero.medbild + #sasong .sbtn .pic img{filter:none}
+.topbild + .hero.start .choice .d,.hero.medbild + #sasong .sbtn .d,.hero.medbild + #sasong .sbtn small,.hero.medbild + #sasong .sbtn p{color:#575d62}
+.topbild + .hero.start .choice:hover,.hero.medbild + #sasong .sbtn:hover,.hero.medbild + #sasong .sbtn[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+.topbild + .hero.start .choice:hover .d,.topbild + .hero.start .choice:hover .t,.hero.medbild + #sasong .sbtn:hover .d,.hero.medbild + #sasong .sbtn:hover p{color:#fff}
+.hero.medbild + #sasong{background:#fff;color:#1d1f21}
+.hero.medbild + #sasong h2{color:#1d1f21}
