@@ -436,9 +436,6 @@ footer img{background:transparent}
 #valt .finder,#valt .order-card{max-width:640px;margin-left:auto;margin-right:auto}
 #valt[hidden],#sasong[hidden],#lista[hidden],#finderBox[hidden],#seasonEmpty[hidden]{display:none}
 
-.order-form{margin-top:14px;text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
-.order-form .oh{font-family:"Outfit",Arial,sans-serif;font-weight:800;font-size:1.8rem;line-height:1.1;margin:0 0 8px}
-.order-form .alt-call{text-align:left;margin-top:14px}
 #seasonEmpty{margin-bottom:22px}
 
 .choice .pic.wide{width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
@@ -545,7 +542,7 @@ html,body{background:#fff;color:#1d1f21}</style>
       <div class="order-card" id="seasonEmpty" hidden="">
         <div>
           <strong id="seasonEmptyTitle"></strong>
-          <p>Vi lägger snart ut vår lista här. Sök din dimension nedan och beställ de däck du vill ha, eller ring oss så hjälper vi dig direkt.</p>
+          <p>Vi lägger snart ut vår lista här. Sök din dimension nedan och se vad vi har, eller ring oss så hjälper vi dig direkt.</p>
         </div>
         <div class="acts">
           <a class="btn" href="tel:+4660568888">Ring 060-56 88 88</a>
@@ -977,12 +974,24 @@ function showResults(d){
   }
   body.appendChild(g1);
 
-  /* 2. Det vi kan köpa in */
-  var g2=el('div','group');
-  g2.appendChild(el('h3','','Beställ däck'));
-  res.order.forEach(function(r){ g2.appendChild(optRow(r)); });
-  g2.appendChild(orderForm(dim));
-  body.appendChild(g2);
+  /* 2. Det vi kan ta hem */
+  if(res.order.length){
+    var g2=el('div','group');
+    g2.appendChild(el('h3','','Kan tas hem'));
+    res.order.forEach(function(r){ g2.appendChild(optRow(r)); });
+    body.appendChild(g2);
+  }
+
+  /* 3. Hör av dig */
+  var g3=el('div','group'), card=el('div','order-card'), txt=el('div'), acts=el('div','acts');
+  txt.appendChild(el('strong','','Hittar du inte det du söker?'));
+  txt.appendChild(el('p','','Vi kan ta hem de flesta däck till nästa dag. Ring eller mejla oss, så hjälper vi dig.'));
+  acts.appendChild(btn('Ring '+TEL,'tel:+4660568888'));
+  var mb=el('button','btn btn-light','Mejla oss'); mb.type='button';
+  mb.addEventListener('click',function(){ var o=document.getElementById('openMail'); if(o) o.click(); else location.href='mailto:'+MAIL; });
+  acts.appendChild(mb);
+  card.appendChild(txt); card.appendChild(acts); g3.appendChild(card);
+  body.appendChild(g3);
 
   sec.scrollIntoView({behavior:'smooth',block:'start'});
   title.focus({preventScroll:true});
@@ -1011,75 +1020,6 @@ function showResults(d){
   }catch(e){}
 })();
 
-
-/* ===== Beställ däck från sökresultatet ===== */
-var TYRE_BRANDS = ['Bridgestone','Continental','Goodyear','Hankook','Michelin','Nokian','Pirelli','Vredestein','Gislaved','Dunlop','Linglong','Westlake','Sailun','Triangle'];
-
-function orderForm(dim){
-  var sn = SEASON==='Vinter' ? 'vinterdäck' : (SEASON==='Sommar' ? 'sommardäck' : 'däck');
-  var f = el('form','step order-form'); f.setAttribute('novalidate','');
-  f.appendChild(el('h4','oh','Hittar du inget bland det vi har hemma?'));
-  f.appendChild(el('p','lead','Beställ de '+sn+' du vill ha i '+dim+'. Vi kan beställa fler märken, från över 4 miljoner artiklar, och har dem hemma dagen efter om du beställer före 15.00. Vi hör av oss med pris.'));
-
-  function opt(v,t){ var o=el('option','',t); o.value=v; return o; }
-  function fld(labelText,input){
-    var d=el('div','field'), l=el('label','',labelText), id='of'+Math.random().toString(36).slice(2,8);
-    input.id=id; l.setAttribute('for',id);
-    d.appendChild(l); d.appendChild(input);
-    var e=el('p','err',''); e.setAttribute('role','alert'); d.appendChild(e);
-    f.appendChild(d); return e;
-  }
-
-  var brand=el('select'); brand.appendChild(opt('','Välj märke'));
-  TYRE_BRANDS.forEach(function(b){ brand.appendChild(opt(b,b)); });
-  brand.appendChild(opt('Annat märke','Annat märke (skriv nedan)'));
-  var brandErr=fld('Vilket märke vill du ha?',brand);
-
-  var qty=el('select');
-  ['1','2','3','4','5','6','8'].forEach(function(n){ qty.appendChild(opt(n,n+' st')); });
-  qty.value='4';
-  fld('Hur många däck?',qty);
-
-  var phone=el('input'); phone.type='tel'; phone.setAttribute('inputmode','tel'); phone.setAttribute('autocomplete','tel'); phone.placeholder='070 123 45 67';
-  var phoneErr=fld('Telefonnummer',phone);
-
-  var wish=el('textarea'); wish.maxLength=500; wish.placeholder='T.ex. vilken modell du vill ha, eller andra önskemål';
-  fld('Önskemål (valfritt)',wish);
-
-  var send=el('button','btn','Skicka beställning'); send.type='submit';
-  var st=el('p','status',''); st.setAttribute('role','status');
-  f.appendChild(send); f.appendChild(st);
-  f.appendChild(el('p','alt-call','Du kan också ringa oss på '+TEL+'.'));
-  var fp=el('p','fine','Genom att skicka godkänner du att vi sparar dina uppgifter för att kunna svara dig. '); var fa=el('a','','Läs mer'); fa.href=PRIV_HREF; fp.appendChild(fa); f.appendChild(fp);
-
-  function done(data){
-    f.textContent='';
-    f.appendChild(el('h4','oh','Tack, vi hör av oss'));
-    f.appendChild(el('p','lead',data.qty+' st '+data.brand+' i '+dim+' ('+sn+'). Vi ringer dig på '+data.phone+' med pris och när de är hemma.'));
-  }
-
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    brandErr.textContent=''; phoneErr.textContent='';
-    var p=phone.value.replace(/\D/g,''), ok=true, first=null;
-    if(!brand.value){ brandErr.textContent='Välj vilket märke du vill ha.'; ok=false; first=brand; }
-    if(p.length<8||p.length>13){ phoneErr.textContent='Skriv ditt telefonnummer, t.ex. 070 123 45 67.'; ok=false; first=first||phone; }
-    if(!ok){ first.focus(); return; }
-    var data={service:'Däckbeställning',season:SEASON||'',dim:dim,brand:brand.value,qty:qty.value,phone:phone.value.trim(),message:wish.value.trim()};
-    send.disabled=true; st.textContent='Skickar...';
-    if(!REQUEST_URL){
-      var body='Hej!\n\nJag vill beställa däck.\n\nTyp: '+sn+'\nDimension: '+dim+'\nMärke: '+data.brand+'\nAntal: '+data.qty+' st\nTelefon: '+data.phone+'\nÖnskemål: '+(data.message||'-')+'\n';
-      window.location.href=mailHref('Beställning '+sn+' '+dim,body);
-      st.textContent='Ditt mejlprogram öppnas med beställningen ifylld. Skicka mejlet så är den hos oss.';
-      send.disabled=false; return;
-    }
-    fetch(REQUEST_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
-      .then(function(r){ return r.json(); })
-      .then(function(j){ if(!(j&&j.ok)) throw new Error('fel'); done(data); })
-      .catch(function(){ st.textContent='Det gick inte att skicka just nu. Ring oss på '+TEL+'.'; send.disabled=false; });
-  });
-  return f;
-}
 
 /* ===== Prislistan: filter och tabell ===== */
 (function(){
