@@ -478,7 +478,25 @@ body.modal-open{overflow:hidden}
 .req{color:var(--red);margin-left:2px}
 .mail-status{text-align:center}
 .mail-done{text-align:center}
-html,body{background:#fff;color:#1d1f21}</style>
+html,body{background:#fff;color:#1d1f21}
+/* ===== Mörk stil med bild, samma som startsidan ===== */
+.hero.medbild{position:relative;overflow:hidden;background:#0c0e10;color:#fff;padding:90px 0 80px}
+.hero.medbild .hero-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.medbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.72) 0%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.35) 100%);pointer-events:none}
+.hero.medbild .wrap{position:relative;z-index:1}
+.hero.medbild h1{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.hero.medbild .sub{color:#e6e8ea!important;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.hero.medbild .dropin,.hero.medbild .dropin span{color:#fff}
+.hero.medbild + #sasong{background:linear-gradient(180deg,#0c0e10 0%,#15181b 100%);color:#fff;position:relative}
+.hero.medbild + #sasong::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--red)}
+.hero.medbild + #sasong h2{color:#fff}
+.hero.medbild + #sasong .sbtn{background:linear-gradient(180deg,#22262a 0%,#181b1e 100%);color:#fff;border:1px solid #2f3439;border-bottom:4px solid var(--red);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.hero.medbild + #sasong .sbtn .pic{background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 65%);border-radius:8px}
+.hero.medbild + #sasong .sbtn .pic img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.hero.medbild + #sasong .sbtn .d,.hero.medbild + #sasong .sbtn small,.hero.medbild + #sasong .sbtn p{color:#aeb4b9}
+.hero.medbild + #sasong .sbtn:hover,.hero.medbild + #sasong .sbtn[aria-pressed="true"]{background:linear-gradient(180deg,#2a0d0d 0%,#1b0b0b 100%);border-color:var(--red);color:#fff;transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){.hero.medbild + #sasong .sbtn:hover{transform:none}}
+</style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -516,10 +534,11 @@ html,body{background:#fff;color:#1d1f21}</style>
 <div class="notice" id="notice" hidden=""></div>
 
 <main>
-  <div class="hero page solo">
+  <div class="hero page solo medbild">
+    <img class="hero-bild" src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="" fetchpriority="high">
     <div class="wrap">
       <div>
-        <h1 class="fit-line" data-max="86">Däck</h1>
+        <h1 class="fit-line" data-max="130">Däck</h1>
         <p class="sub">Priset gäller per däck och ingår montering, balansering, påläggning på bil och ventilbyte. Inga dolda avgifter.</p>
         <p class="dropin"><b>Drop in</b><span>Kom förbi oss i Sundsvall, du behöver inte boka tid för däck och däckbyte.</span></p>
       </div>
