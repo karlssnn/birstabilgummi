@@ -476,7 +476,18 @@ body.modal-open{overflow:hidden}
 .legal p,.legal li{margin:0 0 10px}
 .legal ul{padding-left:1.2em;margin:0 0 10px}
 :root{color-scheme:light}
-html,body{background:#fff;color:#1d1f21}</style>
+html,body{background:#fff;color:#1d1f21}
+/* ===== Mörk stil med bild, samma som startsidan ===== */
+.hero.medbild{position:relative;overflow:hidden;background:#0c0e10;color:#fff;padding:90px 0 80px}
+.hero.medbild .hero-bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero.medbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.72) 0%,rgba(0,0,0,.5) 60%,rgba(0,0,0,.35) 100%);pointer-events:none}
+.hero.medbild .wrap{position:relative;z-index:1}
+.hero.medbild h1{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.hero.medbild .sub{color:#e6e8ea!important;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.hero.medbild .dropin,.hero.medbild .dropin span{color:#fff}
+.hero.medbild .dropin b.book{background:#fff;color:#111}
+.hero.medbild{border-bottom:3px solid var(--red)}
+</style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -514,10 +525,11 @@ html,body{background:#fff;color:#1d1f21}</style>
 <div class="notice" id="notice" hidden=""></div>
 
 <main>
-  <div class="hero page solo">
+  <div class="hero page solo medbild">
+    <img class="hero-bild" src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="" fetchpriority="high">
     <div class="wrap">
       <div>
-        <h1 class="fit-line" data-max="86">Fälgar</h1>
+        <h1 class="fit-line" data-max="130">Fälgar</h1>
         <p class="sub">Fälgar till 99 % av bilmärkena. Kom förbi oss i Sundsvall eller ring, så hjälper vi dig.</p>
         <p class="dropin"><b>Drop in</b><span>Kom förbi, så tittar vi på fälgar tillsammans.</span></p>
       </div>
