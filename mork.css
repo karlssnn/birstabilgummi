@@ -54,4 +54,4 @@ header .menu-btn{border-color:#fff!important;color:#fff!important}
   header nav a{border-bottom-color:#1f2326!important;color:#e6e8ea}
 }
 .notice{box-shadow:none}
-main a.soc{color:#fff}
+main a.soc,main a.soc .nm{color:#fff!important}
