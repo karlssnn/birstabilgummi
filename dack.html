@@ -490,7 +490,6 @@ html,body{background:#fff;color:#1d1f21}
 .hero.medbild .dropin b.book{background:#fff;color:#111}
 .hero.medbild{border-bottom:3px solid var(--red)}
 .hero.medbild + #sasong{background:linear-gradient(180deg,#0c0e10 0%,#15181b 100%);color:#fff;position:relative}
-.hero.medbild + #sasong::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--red)}
 .hero.medbild + #sasong h2{color:#fff}
 .hero.medbild + #sasong .sbtn{background:linear-gradient(180deg,#22262a 0%,#181b1e 100%);color:#fff;border:1px solid #2f3439;border-bottom:4px solid var(--red);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .2s ease,border-color .2s ease,background .2s ease}
 .hero.medbild + #sasong .sbtn .pic{background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 65%);border-radius:8px}
@@ -498,6 +497,12 @@ html,body{background:#fff;color:#1d1f21}
 .hero.medbild + #sasong .sbtn .d,.hero.medbild + #sasong .sbtn small,.hero.medbild + #sasong .sbtn p{color:#aeb4b9}
 .hero.medbild + #sasong .sbtn:hover,.hero.medbild + #sasong .sbtn[aria-pressed="true"]{background:linear-gradient(180deg,#2a0d0d 0%,#1b0b0b 100%);border-color:var(--red);color:#fff;transform:translateY(-4px)}
 @media (prefers-reduced-motion:reduce){.hero.medbild + #sasong .sbtn:hover{transform:none}}
+
+/* Däck-sidan: lugnare bakgrund bakom texten och samma höjd som startsidan */
+.hero.medbild.dackbild{min-height:clamp(380px,38vw,560px);display:flex;align-items:center;padding:60px 0}
+.hero.medbild.dackbild .wrap{width:100%}
+.hero.medbild.dackbild .hero-bild{filter:brightness(.75) blur(1.5px);transform:scale(1.04)}
+.hero.medbild.dackbild::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.82) 0%,rgba(0,0,0,.6) 55%,rgba(0,0,0,.4) 100%)}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
@@ -537,7 +542,7 @@ html,body{background:#fff;color:#1d1f21}
 <div class="notice" id="notice" hidden=""></div>
 
 <main>
-  <div class="hero page solo medbild">
+  <div class="hero page solo medbild dackbild">
     <img class="hero-bild" src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="" fetchpriority="high">
     <div class="wrap">
       <div>
