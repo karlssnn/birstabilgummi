@@ -37,14 +37,14 @@ main .svc-group h2,main .svcs{border-color:#3a3f44}
 /* sidfot */
 footer{border-top:3px solid var(--red)}
 footer a{color:#c3c8cc}
-footer img{content:url(img/logo.svg);background:none!important;padding:0}
+footer img{content:url(img/logo-mork.png);background:none!important;padding:0}
 /* mobilens knapprad */
 .mbar{background:#0c0e10;border-top:3px solid var(--red)}
 .mbar a:last-child{border-color:#fff;color:#fff}
 main a[href^="tel:"]:not(.btn):not(.call){color:#fff}
 /* ===== Mörk meny högst upp ===== */
 header{background:#0c0e10!important;color:#fff!important;border-bottom:1px solid #23272b!important}
-header .logo img{content:url(img/logo.svg)}
+header .logo img{content:url(img/logo-mork.png)}
 header nav a{color:#e6e8ea}
 header nav a:hover{background:#1f2326;color:#fff}
 header nav a[aria-current="page"]{color:#ff5c5c}
