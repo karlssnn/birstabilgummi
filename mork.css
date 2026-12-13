@@ -1,0 +1,44 @@
+/* ===== Mörk stil för hela sidan (under menyn) =====
+   Ta bort raden <link rel="stylesheet" href="mork.css"> i en sida för att få tillbaka den vita stilen. */
+html,body{background:#111315}
+main,footer,.contact{--bg:#111315;--ink:#eceeef;--muted:#a9afb4;--panel:#181b1e;--line:#2d3237;--surface:#1f2326;--asphalt:#0c0e10;--asphalt-2:#181b1e;background:var(--bg);color:var(--ink)}
+main section,main .panel,main .results{background:var(--bg);color:var(--ink)}
+main .panel,main section.panel,main .results{background:var(--panel)}
+main h1,main h2,main h3,main h4,main strong,main b:not(.book),main .t{color:inherit}
+main .lead,main .sub,main .hint,main small,main .src,main .fine,main .d,main p.small{color:var(--muted)}
+main a:not(.btn):not(.call):not(.choice):not(.tile){color:#ff5c5c}
+/* rutor och kort */
+main .choice,main .finder,main .step,main .fb-box,main .acard,main .tile,main .opt,main .empty,main .done,main .order-card,main .rv,main .sbtn{background:linear-gradient(180deg,#22262a 0%,#181b1e 100%);color:var(--ink);border-color:#2f3439}
+main .choice .d,main .opt small,main .empty{color:#c3c8cc}
+main .tags li{background:#1f2326;color:var(--ink);border-color:#2f3439}
+main .pay{border-color:#3a3f44}
+main .pay div{border-color:#2d3237}
+main .finder{box-shadow:0 0 0 3px var(--red)}
+main .finder input,main .field input,main .field select,main .field textarea{background:#0c0e10;color:#fff;border-color:#3a3f44}
+main .finder label,main .finder h2,main .finder .alt{color:var(--ink)}
+/* knappar */
+main .btn-light{color:#fff;border-color:#fff;background:transparent}
+main .btn-light:hover{background:#fff;color:#111}
+main .pill,main .fbtn,main .seg button{background:#1f2326;color:var(--ink);border-color:#3a3f44}
+main .pill[aria-pressed="true"],main .fbtn[aria-pressed="true"],main .seg button[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+main .chip{background:#2a2e32;color:var(--ink);border-color:#3a3f44}
+main .dropin b.book,main .tag.book{background:#fff;color:#111}
+main .tag.book{border-color:#fff}
+/* prislista */
+main .prices{color:var(--ink)}
+main .prices thead th,main .prices tr.rim th{background:#1f2326;color:#fff}
+main .prices td,main .prices th{border-color:#2d3237}
+main .prices tbody tr:hover td{background:#1a1d20}
+/* märkesloggor behåller ljus ruta så färgerna syns */
+main .logos li{background:#f1f2f3;border-color:#f1f2f3}
+/* tjänstelistan */
+main .svc{border-color:#2d3237}
+main .svc-group h2,main .svcs{border-color:#3a3f44}
+/* sidfot */
+footer{border-top:3px solid var(--red)}
+footer a{color:#c3c8cc}
+footer img{background:#fff!important;padding:6px 10px;border-radius:8px}
+/* mobilens knapprad */
+.mbar{background:#0c0e10;border-top:3px solid var(--red)}
+.mbar a:last-child{border-color:#fff;color:#fff}
+main a[href^="tel:"]:not(.btn):not(.call){color:#fff}
