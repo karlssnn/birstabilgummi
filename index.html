@@ -265,6 +265,7 @@ footer a{text-underline-offset:3px}
 .soc:hover{transform:translateY(-4px);background:linear-gradient(180deg,#2a0d0d 0%,#1b0b0b 100%);border-color:var(--red)}
 @media (max-width:640px){.socials{grid-template-columns:1fr}.soc{flex-direction:row;padding:16px 18px;gap:14px;text-align:left}.soc .ic{margin:0;width:52px;height:52px;flex:none}.soc .nm{font-size:1.3rem}.soc .hd{margin-left:auto}}
 @media (prefers-reduced-motion:reduce){.soc:hover{transform:none}}
+@media (prefers-color-scheme:light){.soc{background:#e5e7e9;color:#1d1f21;border-color:#d9dcde}.soc .hd{color:#575d62}.soc:hover{background:var(--red);color:#fff}.soc:hover .hd{color:#fff}}
 .fb-box{max-width:340px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:28px 24px;text-align:center}
 .fb-box h3{font-size:1.8rem;margin-bottom:8px}
 .fb-box p{margin:0 0 18px;color:var(--muted)}
@@ -553,7 +554,6 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="favicon.png">
-<meta name="theme-color" content="#d00000">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:site_name" content="Birsta Bilgummi">
@@ -566,7 +566,10 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TireShop", "name": "Birsta Bilgummi", "description": "Däck och fälgar till rätt pris i Sundsvall. Montering, balansering och ventilbyte ingår. Hjulinställning, service och däckförvaring.", "url": "https://birstabilgummi.se/", "image": "https://karlssnn.github.io/birstabilgummi/img/dela.jpg", "logo": "https://karlssnn.github.io/birstabilgummi/img/logo.png", "telephone": "+4660568888", "email": "info@birstabilgummi.se", "address": {"@type": "PostalAddress", "streetAddress": "Falevägen 1", "postalCode": "863 33", "addressLocality": "Sundsbruk", "addressCountry": "SE"}, "sameAs": ["https://www.facebook.com/birstabilgummi.se/", "https://www.instagram.com/birstabilgummi/", "https://www.tiktok.com/@birsta.bilgummi"], "areaServed": ["Sundsvall", "Timrå"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:30", "closes": "16:00"}], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tjänster", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Däck"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Fälgar"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Däckbyte"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hjulinställning"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Service"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Oljebyte"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Riktning av lättmetallfälgar"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Däckförvaring"}}]}}</script>
 <script src="config.js"></script>
-<link rel="stylesheet" href="mork.css">
+<link rel="stylesheet" href="mobil.css">
+<link rel="stylesheet" href="mork.css" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0e10">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 </head>
 <body>
 
