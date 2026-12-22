@@ -198,18 +198,20 @@ footer a{text-underline-offset:3px}
 .hero.start .sub{max-width:44ch}
 /* ===== Stor bild högst upp med bildspel ===== */
 .topbild{position:relative;overflow:hidden;background:#0c0e10;color:#fff;min-height:clamp(380px,42vw,620px);display:flex;align-items:center;text-align:center}
-.topbild .bilder{position:absolute;inset:0;margin:0}
-.topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
-.topbild .bilder img.syns{opacity:1}
+.topbild .bilder{position:absolute;inset:0;margin:0;z-index:0}
+.topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;z-index:0;backface-visibility:hidden}
+.topbild .bilder img.syns{opacity:1;z-index:2}
+/* Bilden som byts ut ligger kvar helt synlig under den nya tills den nya har tonat in */
+.topbild .bilder img.ut{opacity:1;z-index:1;transition:none}
 .topbild .bilder img.ljusare{filter:brightness(1.9) contrast(1.05);object-position:30% center}
 .topbild .bilder img:first-child{opacity:1}
-.topbild .bilder.igang img:first-child:not(.syns){opacity:0}
+.topbild .bilder.igang img:first-child:not(.syns):not(.ut){opacity:0}
 .topbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.35));pointer-events:none}
 .topbild .wrap{position:relative;z-index:1;width:100%;padding-top:40px;padding-bottom:40px}
 .topbild h1{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .topbild .sub{color:#fff!important;font-size:clamp(1.2rem,3vw,2.2rem);font-weight:600;margin:10px auto 0;max-width:none;text-shadow:0 2px 16px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:no-preference){
-  .topbild .bilder img.syns{animation:rull 9s linear both}
+  .topbild .bilder img.syns,.topbild .bilder img.ut{animation:rull 9s linear both;will-change:transform,opacity}
   @keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
 }
 @media (max-width:760px){.topbild{min-height:420px}.topbild .bilder img{object-position:20% center}}
@@ -595,11 +597,10 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 <main>
   <div class="topbild">
     <div class="bilder" id="toppBilder">
-      <img src="img/topp-1.webp" srcset="img/topp-1-liten.webp 900w, img/topp-1.webp 1493w" sizes="100vw" width="1493" height="640" alt="Vinterdäck i rök" fetchpriority="high">
-      <img src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre vinterdäck bredvid varandra" loading="lazy">
-      <img src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre däck i rött ljus" loading="lazy" class="ljusare">
-      <img src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="Hjul med fälg mot en vägg i verkstaden" loading="lazy">
-      <img src="img/topp-5.webp" srcset="img/topp-5-liten.webp 900w, img/topp-5.webp 1493w" sizes="100vw" width="1493" height="640" alt="Närbild på däckmönster" loading="lazy">
+      <img src="img/topp-dubb-1.webp" srcset="img/topp-dubb-1-liten.webp 900w, img/topp-dubb-1.webp 1344w" sizes="100vw" width="1344" height="756" alt="Dubbat vinterdäck på is i rök" fetchpriority="high">
+      <img src="img/topp-dubb-2.webp" srcset="img/topp-dubb-2-liten.webp 900w, img/topp-dubb-2.webp 1344w" sizes="100vw" width="1344" height="756" alt="Tre dubbade vinterdäck" loading="lazy">
+      <img src="img/topp-dubb-3.webp" srcset="img/topp-dubb-3-liten.webp 900w, img/topp-dubb-3.webp 1344w" sizes="100vw" width="1344" height="756" alt="Närbild på dubbar i ett vinterdäck" loading="lazy">
+      <img src="img/topp-falg-1.webp" srcset="img/topp-falg-1-liten.webp 900w, img/topp-falg-1.webp 1344w" sizes="100vw" width="1344" height="756" alt="Fälg i mörk verkstad" loading="lazy">
     </div>
     <div class="wrap">
       <h1 class="fit-line" data-max="110">KÖP DÄCK &amp; FÄLG</h1>
@@ -720,11 +721,11 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
       <h2>Vad kunderna säger</h2>
       <p class="lead">Omdömen från våra kunder på Google.</p>
       <div class="rv-sum" id="rvSum" hidden></div>
-      <p class="rv-wait" id="rvWait">Hämtar recensioner…</p>
+      <p class="rv-wait" id="rvWait" hidden>Hämtar recensioner…</p>
       <div class="rv-grid" id="rvGrid" hidden></div>
       <div class="rv-acts">
-        <a class="btn" id="rvAll" href="https://www.google.com/maps/search/?api=1&amp;query=Birsta+Bilgummi+Sundsbruk" target="_blank" rel="noopener">Läs alla recensioner på Google</a>
-        <a class="btn btn-light" id="rvWrite" href="https://www.google.com/maps/search/?api=1&amp;query=Birsta+Bilgummi+Sundsbruk" target="_blank" rel="noopener">Skriv en recension</a>
+        <a class="btn" id="rvAll" href="https://www.google.com/maps/place/Birsta+Bilgummi+AB/@62.4561,17.3488,17z/data=!4m7!3m6!1s0x4664607e48c73d23:0x9b68e36a284dd4b!8m2!3d62.4561!4d17.3488!9m1!1b1" target="_blank" rel="noopener">Läs alla recensioner på Google</a>
+        <a class="btn btn-light" id="rvWrite" href="https://search.google.com/local/writereview?placeid=ChIJIz3HSH5gZEYRS92EojaOtgk" target="_blank" rel="noopener">Skriv en recension</a>
       </div>
       <p class="rv-src">Recensionerna kommer från Google.</p>
     </div>
@@ -843,12 +844,19 @@ window.addEventListener('resize',fitLines);
   var box=document.getElementById('toppBilder'); if(!box) return;
   var imgs=box.querySelectorAll('img'); if(imgs.length<2) return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang');
+  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang'); imgs[1].loading='eager';
   setInterval(function(){
     if(document.hidden) return;
     var next=(i+1)%imgs.length, n=imgs[next];
-    function go(){ imgs[i].classList.remove('syns'); n.classList.add('syns'); i=next; }
-    if(n.complete&&n.naturalWidth) go(); else { n.loading='eager'; n.addEventListener('load',go,{once:true}); }
+    function go(){
+      var old=imgs[i];
+      old.classList.add('ut'); old.classList.remove('syns');   // den gamla rör sig vidare och ligger kvar under
+      n.classList.add('syns'); i=next;
+      setTimeout(function(){ old.classList.remove('ut'); },1800);
+      var after=imgs[(i+1)%imgs.length]; after.loading='eager';  // ladda nästa bild i förväg
+    }
+    function ready(){ if(n.decode) n.decode().then(go,go); else go(); }
+    if(n.complete&&n.naturalWidth) ready(); else { n.loading='eager'; n.addEventListener('load',ready,{once:true}); }
   },6000);
 })();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitLines);
@@ -902,28 +910,42 @@ function parseCSV(t){
     return s;
   }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-  function fail(){ wait.hidden=true; sum.hidden=true; grid.hidden=true; }
-  function show(d){
-    if(!d||!d.ok||!d.antal){ fail(); return; }
-    if(d.allaLank||d.lank) document.getElementById('rvAll').href=d.allaLank||d.lank;
-    if(d.skrivLank) document.getElementById('rvWrite').href=d.skrivLank;
+  /* Utvalda recensioner från Google. Visas direkt och när den automatiska hämtningen inte fungerar.
+     Lägg till eller byt genom att ändra listan. Tom text går bra, då visas bara "extra". */
+  var UTVALDA=[
+    {namn:'Åsa T.', nar:'December 2026', betyg:5, text:'Bästa däckfirman i Sundsvall!'},
+    {namn:'Per F.', nar:'November 2026', betyg:5, text:'Riktigt bra. Effektiva och serviceminded - rekommenderas starkt 👍'},
+    {namn:'Helene A.', nar:'September 2026', betyg:5, text:'Hinner knappt stanna bilen innan grabbarna kommer och är redo med domkraften'},
+    {namn:'Fredrik S.', nar:'Augusti 2026', betyg:5, text:'Snabb och bra hjälp av trevlig personal.'},
+    {namn:'Annette S.', nar:'Oktober 2026', betyg:5, text:'', extra:'Prisbedömning: Bra pris · Tjänst: Däck'}
+  ];
+  /* Snittbetyg som visas ovanför recensionerna. Ändra siffrorna här när de ändras på Google. */
+  var SNITT={betyg:4.8, antal:'340+'};
+  function fail(){ wait.hidden=true; visaSnitt(SNITT.betyg,SNITT.antal+' recensioner på Google'); visaUtvalda(); }
+  function visaSnitt(betyg,text){
     sum.textContent='';
-    sum.appendChild(el('b',null,String(Math.round(d.betyg*10)/10).replace('.',',')));
-    sum.appendChild(stars(d.betyg));
-    sum.appendChild(el('span',null,d.antal+(d.antal===1?' recension':' recensioner')+' på Google'));
+    sum.appendChild(el('b',null,String(Math.round(betyg*10)/10).replace('.',',')));
+    sum.appendChild(stars(betyg));
+    sum.appendChild(el('span',null,text));
     sum.hidden=false;
+  }
+  function visaUtvalda(){
+    if(grid.getAttribute('data-auto')) return;
     grid.textContent='';
-    (d.recensioner||[]).filter(function(r){ return r.text && r.text.trim(); }).forEach(function(r){
-      var c=el('article','rv'), h=el('div','rv-head');
-      h.appendChild(el('span','rv-av',(r.namn||'?').trim().charAt(0).toUpperCase()));
-      var who=el('div');
-      var n=r.profil?el('a','rv-name',r.namn||'Google-användare'):el('span','rv-name',r.namn||'Google-användare');
-      if(r.profil){ n.href=r.profil; n.target='_blank'; n.rel='noopener nofollow'; }
-      who.appendChild(n); who.appendChild(el('span','rv-when',r.nar||''));
-      h.appendChild(who); c.appendChild(h);
-      c.appendChild(stars(r.betyg||0));
+    UTVALDA.forEach(function(r){ grid.appendChild(kort(r)); });
+    grid.hidden=!grid.children.length;
+  }
+  function kort(r){
+    var c=el('article','rv'), h=el('div','rv-head');
+    h.appendChild(el('span','rv-av',(r.namn||'?').trim().charAt(0).toUpperCase()));
+    var who=el('div');
+    var n=r.profil?el('a','rv-name',r.namn||'Google-användare'):el('span','rv-name',r.namn||'Google-användare');
+    if(r.profil){ n.href=r.profil; n.target='_blank'; n.rel='noopener nofollow'; }
+    who.appendChild(n); who.appendChild(el('span','rv-when',r.nar||''));
+    h.appendChild(who); c.appendChild(h);
+    c.appendChild(stars(r.betyg||0));
+    if(r.text&&r.text.trim()){
       var p=el('p',null,r.text.trim()); c.appendChild(p);
-      grid.appendChild(c);
       requestAnimationFrame(function(){
         if(p.scrollHeight>p.clientHeight+2){
           var b=el('button','rv-more','Läs mer'); b.type='button';
@@ -931,9 +953,23 @@ function parseCSV(t){
           c.appendChild(b);
         }
       });
-    });
-    wait.hidden=true; grid.hidden=!grid.children.length;
+    }
+    if(r.extra) c.appendChild(el('span','rv-when',r.extra));
+    return c;
   }
+  function show(d){
+    if(!d||!d.ok||!d.antal){ fail(); return; }
+    if(d.allaLank||d.lank) document.getElementById('rvAll').href=d.allaLank||d.lank;
+    if(d.skrivLank) document.getElementById('rvWrite').href=d.skrivLank;
+    visaSnitt(d.betyg,d.antal+(d.antal===1?' recension':' recensioner')+' på Google');
+    var auto=(d.recensioner||[]).filter(function(r){ return r.text && r.text.trim(); });
+    wait.hidden=true;
+    if(!auto.length){ visaUtvalda(); return; }
+    grid.textContent=''; grid.setAttribute('data-auto','1');
+    auto.forEach(function(r){ grid.appendChild(kort(r)); });
+    grid.hidden=false;
+  }
+  visaSnitt(SNITT.betyg,SNITT.antal+' recensioner på Google'); visaUtvalda();
   function load(){
     if(!URL_){ fail(); return; }
     fetch(URL_+'?action=recensioner',{cache:'no-store'}).then(function(r){ return r.json(); }).then(show).catch(fail);
