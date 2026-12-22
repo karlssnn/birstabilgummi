@@ -11,8 +11,7 @@
   /* Startsidan: högre bild som fyller hela ytan */
   .topbild{min-height:72vh!important;min-height:72svh!important}
   .topbild .bilder img{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;-webkit-mask-image:none!important;mask-image:none!important}
-  .topbild::after{background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.25) 40%,rgba(0,0,0,.55) 100%)!important}
-  .topbild .wrap{align-self:flex-end;padding-bottom:34px!important}
+  .topbild::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.45) 0%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.15) 100%)!important}
   .topbild h1{text-shadow:0 2px 18px rgba(0,0,0,.8)}
   .topbild .sub{text-shadow:0 1px 10px rgba(0,0,0,.9)}
 
