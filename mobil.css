@@ -1,11 +1,26 @@
-/* Bilderna högst upp på mobil: zoomas inte in, gäller både ljust och mörkt läge */
-/* Mobil: bilden högst upp på undersidorna zoomas inte in, så däcken inte blir för stora */
+/* ===== Mobil: bilderna högst upp =====
+   Bilden fyller hela ytan och beskärs runt däcket eller fälgen, med ett tunnare mörkt lager.
+   Gäller både ljust och mörkt läge. */
 @media (max-width:760px){
-  .hero.medbild .hero-bild{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:auto!important;height:40%!important;min-width:0!important;max-width:none!important;object-fit:contain!important;transform:translate(-50%,-50%)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%)}
-}
-@media (max-width:760px){.hero.medbild.dackbild .hero-bild{filter:brightness(.9)}}
-/* Mobil: bildspelet på startsidan zoomas inte in heller */
-@media (max-width:760px){
-  .topbild{min-height:340px!important}
-  .topbild .bilder img{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:auto!important;height:78%!important;max-width:none!important;object-fit:contain!important;transform:translate(-50%,-50%)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 80%,transparent 100%)}
+  /* Var i bilden däcket/fälgen sitter, så att det hamnar mitt på skärmen */
+  img[src*="topp-dubb-1"]{object-position:27% 50%!important}
+  img[src*="topp-dubb-2"]{object-position:36% 50%!important}
+  img[src*="topp-dubb-3"]{object-position:50% 50%!important}
+  img[src*="topp-falg-1"]{object-position:23% 50%!important}
+
+  /* Startsidan: högre bild som fyller hela ytan */
+  .topbild{min-height:72vh!important;min-height:72svh!important}
+  .topbild .bilder img{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .topbild::after{background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.25) 40%,rgba(0,0,0,.55) 100%)!important}
+  .topbild .wrap{align-self:flex-end;padding-bottom:34px!important}
+  .topbild h1{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+  .topbild .sub{text-shadow:0 1px 10px rgba(0,0,0,.9)}
+
+  /* Undersidorna: bilden fyller hela ytan bakom texten */
+  .hero.medbild .hero-bild{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;filter:brightness(1.1)!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .hero.medbild::after{background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,.6) 100%)!important}
+  .hero.medbild{min-height:64vh;min-height:64svh;display:flex;align-items:flex-end}
+  .hero.medbild .wrap{width:100%}
+  .hero.medbild h1{text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  .hero.medbild .sub,.hero.medbild .dropin span{text-shadow:0 1px 10px rgba(0,0,0,.95)}
 }
