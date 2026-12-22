@@ -16,6 +16,7 @@ main .pay div{border-color:#2d3237}
 main .finder{box-shadow:0 0 0 3px var(--red)}
 main .finder input,main .field input,main .field select,main .field textarea{background:#0c0e10;color:#fff;border-color:#3a3f44}
 main .finder label,main .finder h2,main .finder .alt{color:var(--ink)}
+main .finder p{color:#c3c8cc}
 /* knappar */
 main .btn-light{color:#fff;border-color:#fff;background:transparent}
 main .btn-light:hover{background:#fff;color:#111}
@@ -55,3 +56,7 @@ header .menu-btn{border-color:#fff!important;color:#fff!important}
 }
 .notice{box-shadow:none}
 main a.soc,main a.soc .nm{color:#fff!important}
+
+/* Kakfrågan längst ner: mörk i mörkt läge */
+.kakor{--bg:#1f2326;--ink:#eceeef;--muted:#a9afb4;--line:#2f3439}
+.kakor p a{color:#ff5c5c}
