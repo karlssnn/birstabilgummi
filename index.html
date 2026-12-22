@@ -716,7 +716,7 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
       <h2>Vad kunderna säger</h2>
       <p class="lead">Omdömen från våra kunder på Google.</p>
       <div class="rv-sum" id="rvSum" hidden></div>
-      <p class="rv-wait" id="rvWait">Hämtar recensioner…</p>
+      <p class="rv-wait" id="rvWait" hidden>Hämtar recensioner…</p>
       <div class="rv-grid" id="rvGrid" hidden></div>
       <div class="rv-acts">
         <a class="btn" id="rvAll" href="https://www.google.com/maps/search/?api=1&amp;query=Birsta+Bilgummi+Sundsbruk" target="_blank" rel="noopener">Läs alla recensioner på Google</a>
@@ -898,7 +898,44 @@ function parseCSV(t){
     return s;
   }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-  function fail(){ wait.hidden=true; sum.hidden=true; grid.hidden=true; }
+  /* Utvalda recensioner från Google. Visas direkt och när den automatiska hämtningen inte fungerar.
+     Lägg till eller byt genom att ändra listan. Tom text går bra, då visas bara "extra". */
+  var UTVALDA=[
+    {namn:'Åsa T.', nar:'December 2026', betyg:5, text:'Bästa däckfirman i Sundsvall!'},
+    {namn:'Per F.', nar:'November 2026', betyg:5, text:'Riktigt bra. Effektiva och serviceminded - rekommenderas starkt 👍'},
+    {namn:'Helene A.', nar:'September 2026', betyg:5, text:'Hinner knappt stanna bilen innan grabbarna kommer och är redo med domkraften'},
+    {namn:'Fredrik S.', nar:'Augusti 2026', betyg:5, text:'Snabb och bra hjälp av trevlig personal.'},
+    {namn:'Annette S.', nar:'Oktober 2026', betyg:5, text:'', extra:'Prisbedömning: Bra pris · Tjänst: Däck'}
+  ];
+  function fail(){ wait.hidden=true; sum.hidden=true; visaUtvalda(); }
+  function visaUtvalda(){
+    if(grid.getAttribute('data-auto')) return;
+    grid.textContent='';
+    UTVALDA.forEach(function(r){ grid.appendChild(kort(r)); });
+    grid.hidden=!grid.children.length;
+  }
+  function kort(r){
+    var c=el('article','rv'), h=el('div','rv-head');
+    h.appendChild(el('span','rv-av',(r.namn||'?').trim().charAt(0).toUpperCase()));
+    var who=el('div');
+    var n=r.profil?el('a','rv-name',r.namn||'Google-användare'):el('span','rv-name',r.namn||'Google-användare');
+    if(r.profil){ n.href=r.profil; n.target='_blank'; n.rel='noopener nofollow'; }
+    who.appendChild(n); who.appendChild(el('span','rv-when',r.nar||''));
+    h.appendChild(who); c.appendChild(h);
+    c.appendChild(stars(r.betyg||0));
+    if(r.text&&r.text.trim()){
+      var p=el('p',null,r.text.trim()); c.appendChild(p);
+      requestAnimationFrame(function(){
+        if(p.scrollHeight>p.clientHeight+2){
+          var b=el('button','rv-more','Läs mer'); b.type='button';
+          b.addEventListener('click',function(){ var o=c.classList.toggle('open'); b.textContent=o?'Visa mindre':'Läs mer'; });
+          c.appendChild(b);
+        }
+      });
+    }
+    if(r.extra) c.appendChild(el('span','rv-when',r.extra));
+    return c;
+  }
   function show(d){
     if(!d||!d.ok||!d.antal){ fail(); return; }
     if(d.allaLank||d.lank) document.getElementById('rvAll').href=d.allaLank||d.lank;
@@ -908,28 +945,14 @@ function parseCSV(t){
     sum.appendChild(stars(d.betyg));
     sum.appendChild(el('span',null,d.antal+(d.antal===1?' recension':' recensioner')+' på Google'));
     sum.hidden=false;
-    grid.textContent='';
-    (d.recensioner||[]).filter(function(r){ return r.text && r.text.trim(); }).forEach(function(r){
-      var c=el('article','rv'), h=el('div','rv-head');
-      h.appendChild(el('span','rv-av',(r.namn||'?').trim().charAt(0).toUpperCase()));
-      var who=el('div');
-      var n=r.profil?el('a','rv-name',r.namn||'Google-användare'):el('span','rv-name',r.namn||'Google-användare');
-      if(r.profil){ n.href=r.profil; n.target='_blank'; n.rel='noopener nofollow'; }
-      who.appendChild(n); who.appendChild(el('span','rv-when',r.nar||''));
-      h.appendChild(who); c.appendChild(h);
-      c.appendChild(stars(r.betyg||0));
-      var p=el('p',null,r.text.trim()); c.appendChild(p);
-      grid.appendChild(c);
-      requestAnimationFrame(function(){
-        if(p.scrollHeight>p.clientHeight+2){
-          var b=el('button','rv-more','Läs mer'); b.type='button';
-          b.addEventListener('click',function(){ var o=c.classList.toggle('open'); b.textContent=o?'Visa mindre':'Läs mer'; });
-          c.appendChild(b);
-        }
-      });
-    });
-    wait.hidden=true; grid.hidden=!grid.children.length;
+    var auto=(d.recensioner||[]).filter(function(r){ return r.text && r.text.trim(); });
+    wait.hidden=true;
+    if(!auto.length){ visaUtvalda(); return; }
+    grid.textContent=''; grid.setAttribute('data-auto','1');
+    auto.forEach(function(r){ grid.appendChild(kort(r)); });
+    grid.hidden=false;
   }
+  visaUtvalda();
   function load(){
     if(!URL_){ fail(); return; }
     fetch(URL_+'?action=recensioner',{cache:'no-store'}).then(function(r){ return r.json(); }).then(show).catch(fail);
