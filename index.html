@@ -198,18 +198,20 @@ footer a{text-underline-offset:3px}
 .hero.start .sub{max-width:44ch}
 /* ===== Stor bild högst upp med bildspel ===== */
 .topbild{position:relative;overflow:hidden;background:#0c0e10;color:#fff;min-height:clamp(380px,42vw,620px);display:flex;align-items:center;text-align:center}
-.topbild .bilder{position:absolute;inset:0;margin:0}
-.topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
-.topbild .bilder img.syns{opacity:1}
+.topbild .bilder{position:absolute;inset:0;margin:0;z-index:0}
+.topbild .bilder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;z-index:0;backface-visibility:hidden}
+.topbild .bilder img.syns{opacity:1;z-index:2}
+/* Bilden som byts ut ligger kvar helt synlig under den nya tills den nya har tonat in */
+.topbild .bilder img.ut{opacity:1;z-index:1;transition:none}
 .topbild .bilder img.ljusare{filter:brightness(1.9) contrast(1.05);object-position:30% center}
 .topbild .bilder img:first-child{opacity:1}
-.topbild .bilder.igang img:first-child:not(.syns){opacity:0}
+.topbild .bilder.igang img:first-child:not(.syns):not(.ut){opacity:0}
 .topbild::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.35));pointer-events:none}
 .topbild .wrap{position:relative;z-index:1;width:100%;padding-top:40px;padding-bottom:40px}
 .topbild h1{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .topbild .sub{color:#fff!important;font-size:clamp(1.2rem,3vw,2.2rem);font-weight:600;margin:10px auto 0;max-width:none;text-shadow:0 2px 16px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:no-preference){
-  .topbild .bilder img.syns{animation:rull 9s linear both}
+  .topbild .bilder img.syns,.topbild .bilder img.ut{animation:rull 9s linear both;will-change:transform,opacity}
   @keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
 }
 @media (max-width:760px){.topbild{min-height:420px}.topbild .bilder img{object-position:20% center}}
@@ -591,7 +593,7 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 <main>
   <div class="topbild">
     <div class="bilder" id="toppBilder">
-      <img src="img/topp-1.webp" srcset="img/topp-1-liten.webp 900w, img/topp-1.webp 1493w" sizes="100vw" width="1493" height="640" alt="Vinterdäck i rök" fetchpriority="high">
+      <img src="img/topp-dubb.webp" srcset="img/topp-dubb-liten.webp 900w, img/topp-dubb.webp 1493w" sizes="100vw" width="1493" height="640" alt="Dubbat vinterdäck" fetchpriority="high">
       <img src="img/topp-2.webp" srcset="img/topp-2-liten.webp 900w, img/topp-2.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre vinterdäck bredvid varandra" loading="lazy">
       <img src="img/topp-3.webp" srcset="img/topp-3-liten.webp 900w, img/topp-3.webp 1493w" sizes="100vw" width="1493" height="640" alt="Tre däck i rött ljus" loading="lazy" class="ljusare">
       <img src="img/topp-4.webp" srcset="img/topp-4-liten.webp 900w, img/topp-4.webp 1493w" sizes="100vw" width="1493" height="640" alt="Hjul med fälg mot en vägg i verkstaden" loading="lazy">
@@ -839,12 +841,19 @@ window.addEventListener('resize',fitLines);
   var box=document.getElementById('toppBilder'); if(!box) return;
   var imgs=box.querySelectorAll('img'); if(imgs.length<2) return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang');
+  var i=0; imgs[0].classList.add('syns'); box.classList.add('igang'); imgs[1].loading='eager';
   setInterval(function(){
     if(document.hidden) return;
     var next=(i+1)%imgs.length, n=imgs[next];
-    function go(){ imgs[i].classList.remove('syns'); n.classList.add('syns'); i=next; }
-    if(n.complete&&n.naturalWidth) go(); else { n.loading='eager'; n.addEventListener('load',go,{once:true}); }
+    function go(){
+      var old=imgs[i];
+      old.classList.add('ut'); old.classList.remove('syns');   // den gamla rör sig vidare och ligger kvar under
+      n.classList.add('syns'); i=next;
+      setTimeout(function(){ old.classList.remove('ut'); },1800);
+      var after=imgs[(i+1)%imgs.length]; after.loading='eager';  // ladda nästa bild i förväg
+    }
+    function ready(){ if(n.decode) n.decode().then(go,go); else go(); }
+    if(n.complete&&n.naturalWidth) ready(); else { n.loading='eager'; n.addEventListener('load',ready,{once:true}); }
   },6000);
 })();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitLines);
