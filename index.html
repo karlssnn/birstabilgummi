@@ -915,7 +915,16 @@ function parseCSV(t){
     {namn:'Fredrik S.', nar:'Augusti 2026', betyg:5, text:'Snabb och bra hjälp av trevlig personal.'},
     {namn:'Annette S.', nar:'Oktober 2026', betyg:5, text:'', extra:'Prisbedömning: Bra pris · Tjänst: Däck'}
   ];
-  function fail(){ wait.hidden=true; sum.hidden=true; visaUtvalda(); }
+  /* Snittbetyg som visas ovanför recensionerna. Ändra siffrorna här när de ändras på Google. */
+  var SNITT={betyg:4.8, antal:'340+'};
+  function fail(){ wait.hidden=true; visaSnitt(SNITT.betyg,SNITT.antal+' recensioner på Google'); visaUtvalda(); }
+  function visaSnitt(betyg,text){
+    sum.textContent='';
+    sum.appendChild(el('b',null,String(Math.round(betyg*10)/10).replace('.',',')));
+    sum.appendChild(stars(betyg));
+    sum.appendChild(el('span',null,text));
+    sum.hidden=false;
+  }
   function visaUtvalda(){
     if(grid.getAttribute('data-auto')) return;
     grid.textContent='';
@@ -948,11 +957,7 @@ function parseCSV(t){
     if(!d||!d.ok||!d.antal){ fail(); return; }
     if(d.allaLank||d.lank) document.getElementById('rvAll').href=d.allaLank||d.lank;
     if(d.skrivLank) document.getElementById('rvWrite').href=d.skrivLank;
-    sum.textContent='';
-    sum.appendChild(el('b',null,String(Math.round(d.betyg*10)/10).replace('.',',')));
-    sum.appendChild(stars(d.betyg));
-    sum.appendChild(el('span',null,d.antal+(d.antal===1?' recension':' recensioner')+' på Google'));
-    sum.hidden=false;
+    visaSnitt(d.betyg,d.antal+(d.antal===1?' recension':' recensioner')+' på Google');
     var auto=(d.recensioner||[]).filter(function(r){ return r.text && r.text.trim(); });
     wait.hidden=true;
     if(!auto.length){ visaUtvalda(); return; }
@@ -960,7 +965,7 @@ function parseCSV(t){
     auto.forEach(function(r){ grid.appendChild(kort(r)); });
     grid.hidden=false;
   }
-  visaUtvalda();
+  visaSnitt(SNITT.betyg,SNITT.antal+' recensioner på Google'); visaUtvalda();
   function load(){
     if(!URL_){ fail(); return; }
     fetch(URL_+'?action=recensioner',{cache:'no-store'}).then(function(r){ return r.json(); }).then(show).catch(fail);
