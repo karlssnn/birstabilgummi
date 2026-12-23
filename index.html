@@ -555,6 +555,8 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
 /* Mejla oss: större meddelanderuta som växer när man skriver */
 #mailModal .modal-card{max-width:760px}
 #mailModal .field.bred{max-width:none}
+#mailModal .mm-lead{text-align:center;margin-left:auto;margin-right:auto;max-width:none}
+#mailModal h3{text-align:center}
 #mailModal .field.bred textarea{max-width:none;width:100%;min-height:170px;max-height:55vh;overflow-y:auto;resize:vertical;font-size:1.05rem}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -769,7 +771,7 @@ iframe[hidden],.kaka-vakt[hidden],.kakor[hidden]{display:none!important}
       <button class="modal-close" type="button" data-close="" aria-label="Stäng">×</button>
       <h3 id="mailModalTitle">Mejla oss</h3>
       <form id="mailForm" novalidate="">
-        <p class="lead">Skriv vad det gäller, så hör vi av oss så snart vi kan.</p>
+        <p class="lead mm-lead">Vi hör av oss så snabbt vi kan!</p>
         <div class="field">
           <label for="mName">Namn <span class="req" aria-hidden="true">*</span></label>
           <input id="mName" name="name" type="text" autocomplete="name" required="">
