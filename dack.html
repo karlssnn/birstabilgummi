@@ -511,6 +511,12 @@ html,body{background:#fff;color:#1d1f21}
 .hero.medbild .hero-bild.ljusare{filter:brightness(1.9) contrast(1.05)}
 @media (prefers-reduced-motion:no-preference) and (min-width:761px){.hero.medbild .hero-bild.syns{animation:rull 9s linear both}}
 @keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
+/* Mejla oss: större meddelanderuta som växer när man skriver */
+#mailModal .modal-card{max-width:760px}
+#mailModal .field.bred{max-width:none}
+#mailModal .mm-lead{text-align:center;margin-left:auto;margin-right:auto;max-width:none}
+#mailModal h3{text-align:center}
+#mailModal .field.bred textarea{max-width:none;width:100%;min-height:170px;max-height:55vh;overflow-y:auto;resize:vertical;font-size:1.05rem}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
@@ -667,7 +673,7 @@ html,body{background:#fff;color:#1d1f21}
       <button class="modal-close" type="button" data-close="" aria-label="Stäng">×</button>
       <h3 id="mailModalTitle">Mejla oss</h3>
       <form id="mailForm" novalidate="">
-        <p class="lead">Skriv vad det gäller, så hör vi av oss så snart vi kan.</p>
+        <p class="lead mm-lead">Vi hör av oss så snabbt vi kan!</p>
         <div class="field">
           <label for="mName">Namn <span class="req" aria-hidden="true">*</span></label>
           <input id="mName" name="name" type="text" autocomplete="name" required="">
@@ -683,9 +689,9 @@ html,body{background:#fff;color:#1d1f21}
           <input id="mEmail" name="email" type="email" autocomplete="email" required="">
           <p class="err" id="mEmailErr"></p>
         </div>
-        <div class="field">
+        <div class="field bred">
           <label for="mMsg">Meddelande</label>
-          <textarea id="mMsg" name="message" maxlength="2000"></textarea>
+          <textarea id="mMsg" name="message" maxlength="2000" rows="7"></textarea>
         </div>
         <p class="err mail-status" id="mStatus" role="status"></p>
         <button class="btn" type="submit" id="mSend">Skicka</button>
@@ -1174,6 +1180,7 @@ function showResults(d){
     modal.hidden=true; document.body.classList.remove('modal-open');
     if(last&&last.focus){ try{ last.focus(); }catch(e){} }
   }
+  msg.addEventListener('input',function(){ msg.style.height='auto'; msg.style.height=Math.min(msg.scrollHeight+4,window.innerHeight*0.55)+'px'; });
   [[name,'name'],[phone,'phone'],[email,'email']].forEach(function(x){ x[0].addEventListener('input',function(){ errs[x[1]].textContent=''; }); });
   Array.prototype.forEach.call(openers,function(b){ b.addEventListener('click',function(e){ e.preventDefault(); open(); }); });
   modal.addEventListener('click',function(e){
