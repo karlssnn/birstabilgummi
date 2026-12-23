@@ -512,8 +512,10 @@ html,body{background:#fff;color:#1d1f21}
 @media (prefers-reduced-motion:no-preference) and (min-width:761px){.hero.medbild .hero-bild.syns{animation:rull 9s linear both}}
 @keyframes rull{from{transform:scale(1.08) translateX(1.5%)}to{transform:scale(1) translateX(0)}}
 /* Mejla oss: större meddelanderuta som växer när man skriver */
-#mailModal .field textarea{max-width:none;min-height:190px;max-height:55vh;overflow-y:auto;resize:vertical}
-#mailModal .field textarea{width:100%}
+#mailModal .modal-card{max-width:760px}
+#mailModal .field,#mailModal .field.bred{max-width:none}
+#mailModal .field input{max-width:none;width:100%}
+#mailModal .field.bred textarea{max-width:none;width:100%;min-height:170px;max-height:55vh;overflow-y:auto;resize:vertical;font-size:1.05rem}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="any">
@@ -686,7 +688,7 @@ html,body{background:#fff;color:#1d1f21}
           <input id="mEmail" name="email" type="email" autocomplete="email" required="">
           <p class="err" id="mEmailErr"></p>
         </div>
-        <div class="field">
+        <div class="field bred">
           <label for="mMsg">Meddelande</label>
           <textarea id="mMsg" name="message" maxlength="2000" rows="7"></textarea>
         </div>
